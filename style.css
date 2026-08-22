@@ -800,6 +800,52 @@ a { color: inherit; text-decoration: none; }
   margin-top: 8px;
 }
 
+.section-subtitle {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--magenta);
+  letter-spacing: 2px;
+  margin: 48px 0 24px;
+}
+
+.cert-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cert-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 32px;
+}
+
+.cert-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.cert-card h3 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.cert-org {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.cert-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cyan);
+  margin-top: 4px;
+}
+
 /* ============================================
    FOOTER
    ============================================ */
