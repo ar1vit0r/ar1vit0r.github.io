@@ -27,9 +27,9 @@
     boot.classList.add('fade-out');
     setTimeout(() => {
       boot.style.display = 'none';
-      main.classList.remove('hidden');
-      nav.classList.remove('hidden');
-      footer.classList.remove('hidden');
+      nav.classList.add('visible');
+      setTimeout(() => main.classList.add('visible'), 200);
+      setTimeout(() => footer.classList.add('visible'), 400);
       initScrollReveal();
     }, 600);
   }
