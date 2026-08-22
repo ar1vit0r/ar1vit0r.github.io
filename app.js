@@ -31,14 +31,14 @@ import * as THREE from 'three';
     setTimeout(() => {
       boot.style.display = 'none';
       nav.classList.add('visible');
-      setTimeout(() => main.classList.add('visible'), 200);
-      setTimeout(() => footer.classList.add('visible'), 400);
+      setTimeout(() => main.classList.add('visible'), 100);
+      setTimeout(() => footer.classList.add('visible'), 200);
       setTimeout(() => {
         document.querySelector('.hero').classList.add('visible');
         startTyping();
-      }, 300);
+      }, 150);
       initScrollReveal();
-    }, 600);
+    }, 400);
   }
 
   // --- Typing Effect ---
@@ -117,15 +117,16 @@ import * as THREE from 'three';
   let mouseNX = 0;
   let mouseNY = 0;
   let warpActive = true;
-  let warpBurstUntil = 0;
+  let warpExitStart = 0;
   let shipFadeStart = 0;
   const WARP_SPEED = 0.35;
   const WARP_FAR_Z = -40;
+  const WARP_EXIT_DURATION = 1500;
+  const SHIP_FADE_DURATION = 1500;
 
   function triggerWarpExit() {
-    warpBurstUntil = performance.now() + 350;
+    warpExitStart = performance.now();
     shipFadeStart = performance.now();
-    setTimeout(() => { warpActive = false; }, 350);
   }
 
   function resizeParticles() {
@@ -146,30 +147,46 @@ import * as THREE from 'three';
   });
 
   function animateParticles() {
-    if (warpActive) {
-      const speed = performance.now() < warpBurstUntil ? WARP_SPEED * 4 : WARP_SPEED;
-      const pos = particleGeometry.attributes.position.array;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const idx = i * 3;
-        pos[idx + 2] += speed;
-        if (pos[idx + 2] > camera.position.z) {
-          pos[idx] = (Math.random() - 0.5) * 24;
-          pos[idx + 1] = (Math.random() - 0.5) * 24;
-          pos[idx + 2] = WARP_FAR_Z;
+    const now = performance.now();
+
+    if (warpActive && warpExitStart) {
+      // Gradual deceleration from warp to ambient rotation
+      const elapsed = now - warpExitStart;
+      const progress = Math.min(elapsed / WARP_EXIT_DURATION, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+
+      // Particles: warp speed fades to zero, then ambient rotation takes over
+      const warpSpeed = WARP_SPEED * 4 * (1 - eased);
+      if (warpSpeed > 0.001) {
+        const pos = particleGeometry.attributes.position.array;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const idx = i * 3;
+          pos[idx + 2] += warpSpeed;
+          if (pos[idx + 2] > camera.position.z) {
+            pos[idx] = (Math.random() - 0.5) * 24;
+            pos[idx + 1] = (Math.random() - 0.5) * 24;
+            pos[idx + 2] = WARP_FAR_Z;
+          }
         }
+        particleGeometry.attributes.position.needsUpdate = true;
+      } else {
+        warpActive = false;
       }
-      particleGeometry.attributes.position.needsUpdate = true;
-      shipGroup.rotation.z = Math.sin(performance.now() * 0.002) * 0.05;
-      shipGroup.position.y = -0.5 + Math.sin(performance.now() * 0.0015) * 0.05;
-    } else {
+
+      // Ship wobble fades out with the warp
+      shipGroup.rotation.z = Math.sin(now * 0.002) * 0.05 * (1 - eased);
+      shipGroup.position.y = -0.5 + Math.sin(now * 0.0015) * 0.05 * (1 - eased);
+    }
+
+    if (!warpActive) {
       particlePoints.rotation.y += 0.0006;
       particlePoints.rotation.x += 0.0002;
     }
 
     if (shipFadeStart) {
-      const elapsed = performance.now() - shipFadeStart;
-      shipMaterial.opacity = Math.max(0, 0.85 - (elapsed / 400) * 0.85);
-      if (elapsed > 400) {
+      const elapsed = now - shipFadeStart;
+      shipMaterial.opacity = Math.max(0, 0.85 - (elapsed / SHIP_FADE_DURATION) * 0.85);
+      if (elapsed > SHIP_FADE_DURATION) {
         shipGroup.visible = false;
         shipFadeStart = 0;
       }
