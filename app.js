@@ -2,6 +2,8 @@
    SCI-FI PORTFOLIO — APP.JS
    ============================================ */
 
+import * as THREE from 'three';
+
 (() => {
   'use strict';
 
@@ -68,106 +70,64 @@
   boot.addEventListener('click', finishBoot);
   runBoot();
 
-  // --- Particle Background ---
-  const canvas = document.getElementById('particles');
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  let mouse = { x: null, y: null };
-  const PARTICLE_COUNT = 80;
-  const MAX_DIST = 120;
+  // --- Particle Background (Three.js) ---
+  const particleCanvas = document.getElementById('particles');
+  const renderer = new THREE.WebGLRenderer({ canvas: particleCanvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 6;
+
+  const PARTICLE_COUNT = 900;
+  const positions = new Float32Array(PARTICLE_COUNT * 3);
+  for (let i = 0; i < positions.length; i++) {
+    positions[i] = (Math.random() - 0.5) * 24;
   }
-
-  function createParticles() {
-    particles = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
-        r: Math.random() * 1.5 + 0.5,
-      });
-    }
-  }
-
-  function drawParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-
-      // Mouse repulsion
-      if (mouse.x !== null) {
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 150) {
-          const force = (150 - dist) / 150;
-          p.vx += (dx / dist) * force * 0.3;
-          p.vy += (dy / dist) * force * 0.3;
-        }
-      }
-
-      // Damping
-      p.vx *= 0.99;
-      p.vy *= 0.99;
-
-      p.x += p.vx;
-      p.y += p.vy;
-
-      // Wrap
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-
-      // Draw particle
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0, 230, 200, 0.6)';
-      ctx.fill();
-
-      // Draw connections
-      for (let j = i + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < MAX_DIST) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(0, 230, 200, ${0.15 * (1 - dist / MAX_DIST)})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
-
-    requestAnimationFrame(drawParticles);
-  }
-
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    createParticles();
+  const particleGeometry = new THREE.BufferGeometry();
+  particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMaterial = new THREE.PointsMaterial({
+    color: 0x00e6c8,
+    size: 0.05,
+    transparent: true,
+    opacity: 0.7,
+    sizeAttenuation: true,
   });
+  const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
+  scene.add(particlePoints);
+
+  let mouseNX = 0;
+  let mouseNY = 0;
+
+  function resizeParticles() {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+
+  window.addEventListener('resize', resizeParticles);
 
   window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
+    mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
     cursor.style.left = e.clientX + 'px';
     cursor.style.top = e.clientY + 'px';
     cursorTrail.style.left = e.clientX + 'px';
     cursorTrail.style.top = e.clientY + 'px';
   });
 
-  resizeCanvas();
-  createParticles();
-  drawParticles();
+  function animateParticles() {
+    particlePoints.rotation.y += 0.0006;
+    particlePoints.rotation.x += 0.0002;
+    camera.position.x += (mouseNX * 1.5 - camera.position.x) * 0.02;
+    camera.position.y += (-mouseNY * 1.5 - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+    requestAnimationFrame(animateParticles);
+  }
+
+  resizeParticles();
+  animateParticles();
 
   // --- Custom Cursor ---
   const cursor = document.getElementById('cursor');
