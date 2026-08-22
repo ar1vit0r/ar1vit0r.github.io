@@ -179,23 +179,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     shipRight.add(gltf.scene);
   });
 
-  // Portal — multi-ring vortex with glowing core
+  // Portal — multi-ring vortex with particles, rays, and sound
   const portalGroup = new THREE.Group();
   portalGroup.position.set(0, -0.5, 2.5);
   scene.add(portalGroup);
 
+  // Rings: torus, hexagonal, square
   const PORTAL_RINGS = [
-    { radius: 0.3, tube: 0.02, color: 0x00e6c8, speed: 0.08 },  // inner cyan
-    { radius: 0.6, tube: 0.03, color: 0x8b5cf6, speed: -0.05 }, // mid magenta
-    { radius: 0.9, tube: 0.04, color: 0x00e6c8, speed: 0.03 },  // outer cyan
+    { geo: new THREE.TorusGeometry(0.3, 0.02, 16, 64), color: 0x00e6c8, speed: 0.08 },
+    { geo: new THREE.TorusGeometry(0.6, 0.03, 6, 6),  color: 0x8b5cf6, speed: -0.05 }, // hexagonal
+    { geo: new THREE.TorusGeometry(0.9, 0.04, 4, 4),  color: 0x00e6c8, speed: 0.03 },  // square
   ];
   const portalRings = PORTAL_RINGS.map((cfg) => {
-    const geo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, 64);
     const mat = new THREE.MeshStandardMaterial({
       color: cfg.color, emissive: cfg.color,
       emissiveIntensity: 0.8, transparent: true, opacity: 0,
     });
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(cfg.geo, mat);
     mesh.rotation.x = Math.PI / 2;
     portalGroup.add(mesh);
     return { mesh, mat, cfg };
@@ -210,6 +210,93 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const portalCore = new THREE.Mesh(coreGeo, coreMat);
   portalGroup.add(portalCore);
 
+  // Portal particles — burst outward from center
+  const PORTAL_PARTICLE_COUNT = 120;
+  const ppPositions = new Float32Array(PORTAL_PARTICLE_COUNT * 3);
+  const ppVelocities = [];
+  for (let i = 0; i < PORTAL_PARTICLE_COUNT; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const elevation = (Math.random() - 0.5) * Math.PI;
+    const speed = 0.02 + Math.random() * 0.04;
+    ppPositions[i * 3] = 0;
+    ppPositions[i * 3 + 1] = 0;
+    ppPositions[i * 3 + 2] = 0;
+    ppVelocities.push({
+      x: Math.cos(angle) * Math.cos(elevation) * speed,
+      y: Math.sin(elevation) * speed,
+      z: Math.sin(angle) * Math.cos(elevation) * speed,
+    });
+  }
+  const ppGeo = new THREE.BufferGeometry();
+  ppGeo.setAttribute('position', new THREE.BufferAttribute(ppPositions, 3));
+  const ppMat = new THREE.PointsMaterial({
+    color: 0x00e6c8, size: 0.03, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const portalParticles = new THREE.Points(ppGeo, ppMat);
+  portalGroup.add(portalParticles);
+
+  // Light rays — elongated planes radiating from center
+  const RAY_COUNT = 8;
+  const portalRays = [];
+  for (let i = 0; i < RAY_COUNT; i++) {
+    const angle = (i / RAY_COUNT) * Math.PI * 2;
+    const rayGeo = new THREE.PlaneGeometry(0.04, 2);
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0x00e6c8 : 0x8b5cf6,
+      transparent: true, opacity: 0, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const ray = new THREE.Mesh(rayGeo, rayMat);
+    ray.rotation.z = angle;
+    ray.position.set(Math.cos(angle) * 0.5, Math.sin(angle) * 0.5, 0);
+    portalGroup.add(ray);
+    portalRays.push({ mesh: ray, mat: rayMat });
+  }
+
+  // Synthetic portal sound via Web Audio API
+  let portalAudioCtx = null;
+  function playPortalSound() {
+    try {
+      portalAudioCtx = portalAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = portalAudioCtx.currentTime;
+      // Whoosh — filtered noise
+      const bufferSize = portalAudioCtx.sampleRate * 1.5;
+      const buffer = portalAudioCtx.createBuffer(1, bufferSize, portalAudioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+      const noise = portalAudioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = portalAudioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(200, now);
+      filter.frequency.exponentialRampToValueAtTime(2000, now + 0.3);
+      filter.frequency.exponentialRampToValueAtTime(100, now + 1.2);
+      filter.Q.value = 2;
+      const gain = portalAudioCtx.createGain();
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.15, now + 0.1);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.5);
+      gain.gain.linearRampToValueAtTime(0, now + 1.5);
+      noise.connect(filter).connect(gain).connect(portalAudioCtx.destination);
+      noise.start(now);
+      noise.stop(now + 1.5);
+      // Low hum
+      const osc = portalAudioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(80, now);
+      osc.frequency.linearRampToValueAtTime(120, now + 0.5);
+      osc.frequency.linearRampToValueAtTime(60, now + 1.5);
+      const oscGain = portalAudioCtx.createGain();
+      oscGain.gain.setValueAtTime(0, now);
+      oscGain.gain.linearRampToValueAtTime(0.1, now + 0.2);
+      oscGain.gain.linearRampToValueAtTime(0, now + 1.5);
+      osc.connect(oscGain).connect(portalAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.5);
+    } catch {}
+  }
+
   let mouseNX = 0;
   let mouseNY = 0;
   let warpActive = true;
@@ -221,12 +308,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const SHIP_FADE_DURATION = 1500;
   let cameraShakeUntil = 0;
   let portalAppearTime = 0;
+  let portalSoundPlayed = false;
 
   function triggerWarpExit() {
     warpExitStart = performance.now();
     shipFadeStart = performance.now();
     cameraShakeUntil = performance.now() + 300;
     portalAppearTime = performance.now() + WARP_EXIT_DURATION * 0.6;
+    portalSoundPlayed = false;
   }
 
   function resizeParticles() {
@@ -315,13 +404,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       if (now > portalAppearTime) {
         const portalProgress = Math.min((now - portalAppearTime) / 600, 1);
         const pulse = 0.8 + Math.sin(now * 0.01) * 0.2;
+
+        // Sound on first appearance
+        if (!portalSoundPlayed) { playPortalSound(); portalSoundPlayed = true; }
+
+        // Rings
         for (const ring of portalRings) {
           ring.mat.opacity = Math.min(portalProgress * 2, 1) * pulse;
           ring.mesh.rotation.z += ring.cfg.speed;
           ring.mesh.scale.setScalar(0.5 + portalProgress * 1.5);
         }
+
+        // Core
         coreMat.opacity = Math.min(portalProgress * 2, 1) * pulse;
         portalCore.scale.setScalar(0.5 + portalProgress * 2);
+
+        // Light rays
+        for (let i = 0; i < portalRays.length; i++) {
+          const ray = portalRays[i];
+          ray.mat.opacity = Math.min(portalProgress * 2, 1) * 0.4 * (0.7 + Math.sin(now * 0.008 + i) * 0.3);
+          ray.mesh.scale.y = 0.5 + portalProgress * 2 + Math.sin(now * 0.005 + i * 0.5) * 0.3;
+        }
+
+        // Particles burst outward
+        ppMat.opacity = Math.min(portalProgress * 2, 1) * 0.8;
+        const ppPos = ppGeo.attributes.position.array;
+        for (let i = 0; i < PORTAL_PARTICLE_COUNT; i++) {
+          const idx = i * 3;
+          ppPos[idx]     += ppVelocities[i].x * portalProgress;
+          ppPos[idx + 1] += ppVelocities[i].y * portalProgress;
+          ppPos[idx + 2] += ppVelocities[i].z * portalProgress;
+        }
+        ppGeo.attributes.position.needsUpdate = true;
+
         portalGroup.rotation.z += 0.02;
       }
     }
@@ -340,6 +455,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
           ring.mesh.rotation.z += ring.cfg.speed * 2;
         }
         coreMat.opacity = Math.max(0, coreMat.opacity - 0.015);
+        ppMat.opacity = Math.max(0, ppMat.opacity - 0.015);
+        for (const ray of portalRays) {
+          ray.mat.opacity = Math.max(0, ray.mat.opacity - 0.015);
+        }
         portalGroup.rotation.z += 0.06;
         if (coreMat.opacity <= 0) {
           portalGroup.visible = false;
