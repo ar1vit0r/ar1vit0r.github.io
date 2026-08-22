@@ -14,6 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script defer data-goatcounter="https://ar1v1t0r.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
+  <link rel="preload" href="ship.glb" as="fetch" type="model/gltf-binary" crossorigin>
   <script type="importmap">
   {
     "imports": {
@@ -24,8 +26,10 @@
   </script>
 </head>
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <!-- Boot Sequence -->
-  <div id="boot" class="boot">
+  <div id="boot" class="boot" role="status" aria-live="polite" aria-label="Loading" tabindex="-1">
     <div class="boot-content">
       <div class="boot-line" data-delay="0">[ SYSTEM ] Initializing neural interface...</div>
       <div class="boot-line" data-delay="200">[ MEMORY ] Loading cognitive matrix... <span class="ok">OK</span></div>
@@ -54,10 +58,10 @@
   <div id="cursor-trail" class="cursor-trail"></div>
 
   <!-- Nav -->
-  <nav id="nav" class="nav hidden">
+  <nav id="nav" class="nav hidden" aria-label="Main navigation">
     <div class="nav-inner">
       <a href="#hero" class="nav-logo glitch-hover" data-text="ar1vit0r">ar1vit0r</a>
-      <button id="hamburger" class="hamburger" aria-label="Menu">
+      <button id="hamburger" class="hamburger" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-links" id="nav-links">
@@ -73,7 +77,7 @@
   <main id="main" class="hidden">
 
     <!-- Hero -->
-    <section id="hero" class="section hero">
+    <section id="hero" class="section hero" tabindex="-1">
       <div class="hero-content">
         <p class="hero-tag" data-i18n="hero_tag">&lt;ai-ml-engineer/&gt;</p>
         <p class="hero-role" data-reveal><span data-i18n="hero_name">Ari Vítor Lazzarotto</span> — <span data-i18n="hero_role">Helping to make <span class="cyan">sci-fi</span> <span class="magenta">real</span></span>.</p>
@@ -194,7 +198,7 @@
     <section id="projects" class="section">
       <div class="container">
         <h2 class="section-title reveal" data-i18n="projects_title">// PROJECTS</h2>
-        <div class="project-filters reveal">
+        <div class="project-filters reveal" role="group" aria-label="Project filters">
           <button class="filter-btn active" data-filter="all" data-i18n="filter_all">All</button>
           <button class="filter-btn" data-filter="ai">AI/ML</button>
           <button class="filter-btn" data-filter="systems">Systems</button>
@@ -374,6 +378,56 @@
       </div>
     </section>
 
+    <!-- Testimonials -->
+    <section id="testimonials" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">// TESTIMONIALS</h2>
+        <div class="testimonials-grid">
+          <div class="glass-card testimonial-card reveal">
+            <p class="testimonial-text">"Ari's work on our ML pipeline was exceptional. His attention to security hardening for AI agents saved us weeks of potential vulnerabilities."</p>
+            <div class="testimonial-author">
+              <span class="testimonial-name cyan">Dr. Research Lead</span>
+              <span class="testimonial-role">AI Research Lab</span>
+            </div>
+          </div>
+          <div class="glass-card testimonial-card reveal">
+            <p class="testimonial-text">"Deep understanding of both MLOps and production systems. Delivered a robust CI/CD-integrated ML pipeline on time and with excellent documentation."</p>
+            <div class="testimonial-author">
+              <span class="testimonial-name magenta">Engineering Manager</span>
+              <span class="testimonial-role">Tech Company</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog -->
+    <section id="blog" class="section">
+      <div class="container">
+        <h2 class="section-title reveal">// BLOG</h2>
+        <div class="blog-grid">
+          <a href="#" class="glass-card blog-card reveal">
+            <span class="blog-date cyan">2026</span>
+            <h3 class="blog-title">Building Local-First AI Agents with Security Guardrails</h3>
+            <p class="blog-excerpt">Exploring capability-based RBAC and PII redaction in on-device agent frameworks.</p>
+            <span class="blog-tag">AI Agents</span>
+          </a>
+          <a href="#" class="glass-card blog-card reveal">
+            <span class="blog-date magenta">2025</span>
+            <h3 class="blog-title">Multimodal Vision-Language Models for Code Analysis</h3>
+            <p class="blog-excerpt">Detecting programming behaviors from screen recordings using Qwen2.5-VL.</p>
+            <span class="blog-tag">M.Sc. Research</span>
+          </a>
+          <a href="#" class="glass-card blog-card reveal">
+            <span class="blog-date green">2025</span>
+            <h3 class="blog-title">GPU-Accelerated Pathfinder with CUDA and Elixir</h3>
+            <p class="blog-excerpt">Implementing parallel pathfinding via Gpotion DSL for high-performance computation.</p>
+            <span class="blog-tag">HPC</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- Education -->
     <section id="education" class="section">
       <div class="container">
@@ -440,7 +494,7 @@
               </a>
             </div>
           </div>
-          <form id="contact-form" class="contact-form glass-card" action="https://api.lazyforms.com/f/037f2e11-df0f-4d26-8cd0-57769cb9f9a7" method="POST">
+          <form id="contact-form" class="contact-form glass-card" action="https://api.lazyforms.com/f/037f2e11-df0f-4d26-8cd0-57769cb9f9a7" method="POST" aria-label="Contact form">
             <input type="text" name="name" placeholder="Name" required class="form-input">
             <input type="email" name="email" placeholder="Email" required class="form-input">
             <textarea name="message" placeholder="Message" rows="4" required class="form-input"></textarea>

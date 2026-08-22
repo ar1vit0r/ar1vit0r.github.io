@@ -33,6 +33,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     booted = true;
     triggerWarpExit();
     boot.classList.add('fade-out');
+    boot.setAttribute('aria-hidden', 'true');
     setTimeout(() => {
       boot.style.display = 'none';
       nav.classList.add('visible');
@@ -41,6 +42,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       setTimeout(() => {
         document.querySelector('.hero').classList.add('visible');
         startTyping();
+        document.querySelector('.hero').focus({ preventScroll: true });
       }, 150);
       initScrollReveal();
     }, 400);
@@ -77,31 +79,37 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   runBoot();
 
   // --- Particle Background (Three.js) ---
+  const isMobile = /Mobi|Android|iPhone/i.test(navigator.userAgent) || window.innerWidth < 768;
+  const isLowEnd = isMobile || navigator.hardwareConcurrency <= 4;
+
   const particleCanvas = document.getElementById('particles');
-  const renderer = new THREE.WebGLRenderer({ canvas: particleCanvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas: particleCanvas, alpha: true, antialias: !isMobile });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 6;
 
-  // Bloom post-processing
+  // Bloom post-processing (disabled on mobile for performance)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloomPass = new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.8,   // strength
-    0.4,   // radius
-    0.85   // threshold
-  );
-  composer.addPass(bloomPass);
+  if (!isMobile) {
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.8,   // strength
+      0.4,   // radius
+      0.85   // threshold
+    );
+    composer.addPass(bloomPass);
+  }
   composer.addPass(new OutputPass());
 
   // Parallax star layers: near/mid/far at different depths and sizes
+  const scale = isMobile ? 0.4 : 1;
   const LAYERS = [
-    { count: 200, zMin: -48, zMax: -16, size: 0.03, speed: 0.4 },  // far, slow
-    { count: 400, zMin: -16, zMax: 8,   size: 0.05, speed: 0.7 },  // mid
-    { count: 300, zMin: 8,   zMax: 24,  size: 0.08, speed: 1.0 },  // near, fast
+    { count: Math.floor(200 * scale), zMin: -48, zMax: -16, size: 0.03, speed: 0.4 },
+    { count: Math.floor(400 * scale), zMin: -16, zMax: 8,   size: 0.05, speed: 0.7 },
+    { count: Math.floor(300 * scale), zMin: 8,   zMax: 24,  size: 0.08, speed: 1.0 },
   ];
   const particleLayers = LAYERS.map((cfg) => {
     const positions = new Float32Array(cfg.count * 3);
@@ -128,7 +136,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   });
 
   // Engine trail particles (spawn near ship, streak backward during warp)
-  const TRAIL_COUNT = 50;
+  const TRAIL_COUNT = isMobile ? 20 : 50;
   const trailPositions = new Float32Array(TRAIL_COUNT * 3);
   for (let i = 0; i < TRAIL_COUNT; i++) {
     trailPositions[i * 3]     = (Math.random() - 0.5) * 0.3;
@@ -201,7 +209,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   portalGroup.add(innerRing);
 
   // Glyph segments — small boxes around inner ring
-  const glyphCount = 36;
+  const glyphCount = isMobile ? 18 : 36;
   const glyphs = [];
   for (let i = 0; i < glyphCount; i++) {
     const angle = (i / glyphCount) * Math.PI * 2;
@@ -217,7 +225,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   }
 
   // Red chevron markers on outer ring
-  const CHEVRON_COUNT = 9;
+  const CHEVRON_COUNT = isMobile ? 6 : 9;
   const chevrons = [];
   const chevronMat = new THREE.MeshStandardMaterial({
     color: 0xcc2200, emissive: 0xcc2200, emissiveIntensity: 0.3,
@@ -259,7 +267,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   portalGroup.add(horizonGlow);
 
   // Spiral particles for energy effect
-  const PORTAL_PARTICLE_COUNT = 100;
+  const PORTAL_PARTICLE_COUNT = isMobile ? 40 : 100;
   const ppPositions = new Float32Array(PORTAL_PARTICLE_COUNT * 3);
   const ppData = [];
   for (let i = 0; i < PORTAL_PARTICLE_COUNT; i++) {
@@ -578,6 +586,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   hamburger.addEventListener('click', () => {
     hamburger.classList.toggle('open');
     navLinksContainer.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', hamburger.classList.contains('open'));
   });
 
   navLinksContainer.querySelectorAll('a').forEach((link) => {
@@ -690,6 +699,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_cuda: 'Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.',
       project_hypsim: '16-bit CPU simulator with 3-pass assembler, macro processor, multi-file linker, and loader. Rust rewrite of SSCH. 68 tests.',
       project_wms: 'LangGraph warehouse agent with tool-calling, 15-question evaluation framework, prompt injection defense, and audit trail. 24 tests.',
+      testimonials_title: '// TESTIMONIALS', blog_title: '// BLOG',
     },
     pt: {
       nav_about: 'Sobre', nav_skills: 'Skills', nav_projects: 'Projetos', nav_contact: 'Contato',
@@ -709,6 +719,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_cuda: 'Benchmark Pathfinder em CUDA via Gpotion DSL (sintaxe Elixir). Computação paralela acelerada por GPU.',
       project_hypsim: 'Simulador de CPU 16-bit com montador de 3 passagens, processador de macros, linker multi-arquivo e loader. Reescrita em Rust do SSCH. 68 testes.',
       project_wms: 'Agente de warehouse com LangGraph, tool-calling, framework de avaliação com 15 perguntas, defesa contra prompt injection e trilha de auditoria. 24 testes.',
+      testimonials_title: '// DEPOIMENTOS', blog_title: '// BLOG',
     }
   };
 

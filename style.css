@@ -229,6 +229,22 @@ a { color: inherit; text-decoration: none; }
   transition: transform 0.4s ease;
 }
 
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  background: var(--cyan);
+  color: #000;
+  padding: 8px 16px;
+  z-index: 10000;
+  font-family: var(--font-mono);
+  text-decoration: none;
+  border-radius: 0 0 4px 0;
+}
+.skip-link:focus {
+  top: 0;
+}
+
 @media (max-width: 768px) {
   .cursor, .cursor-trail { display: none; }
   body { cursor: auto; }
@@ -1313,6 +1329,97 @@ textarea.form-input {
   background: linear-gradient(90deg, var(--cyan), var(--magenta));
   margin-top: 16px;
   box-shadow: var(--glow-cyan);
+}
+
+/* ============================================
+   TESTIMONIALS
+   ============================================ */
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.testimonial-card {
+  padding: 24px;
+}
+
+.testimonial-text {
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.testimonial-author {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.testimonial-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.testimonial-role {
+  font-size: 0.85em;
+  color: var(--text-dim);
+}
+
+/* ============================================
+   BLOG
+   ============================================ */
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.blog-card {
+  padding: 24px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.blog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 20px rgba(0, 230, 200, 0.15);
+}
+
+.blog-date {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.blog-title {
+  font-family: var(--font-display);
+  font-size: 1.05em;
+  color: var(--text-heading);
+}
+
+.blog-excerpt {
+  font-size: 0.9em;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.blog-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--cyan);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+  align-self: flex-start;
+  margin-top: auto;
 }
 
 /* ============================================
