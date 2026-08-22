@@ -30,9 +30,35 @@
       nav.classList.add('visible');
       setTimeout(() => main.classList.add('visible'), 200);
       setTimeout(() => footer.classList.add('visible'), 400);
-      setTimeout(() => document.querySelector('.hero').classList.add('visible'), 300);
+      setTimeout(() => {
+        document.querySelector('.hero').classList.add('visible');
+        startTyping();
+      }, 300);
       initScrollReveal();
     }, 600);
+  }
+
+  // --- Typing Effect ---
+  function startTyping() {
+    const el = document.querySelector('.hero-role');
+    const originalHTML = el.innerHTML;
+    const text = el.textContent;
+    el.innerHTML = '<span class="typed-text"></span>';
+    const span = el.querySelector('.typed-text');
+    let i = 0;
+
+    function type() {
+      if (i < text.length) {
+        span.textContent += text.charAt(i);
+        i++;
+        setTimeout(type, 50 + Math.random() * 50);
+      } else {
+        // Remove cursor after typing
+        setTimeout(() => { span.style.borderRight = 'none'; }, 2000);
+      }
+    }
+
+    setTimeout(type, 600);
   }
 
   document.addEventListener('keydown', (e) => {
