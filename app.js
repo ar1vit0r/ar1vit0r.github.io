@@ -147,6 +147,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   // Warship (GLTF model with bloom, boot sequence only)
   const shipGroup = new THREE.Group();
   shipGroup.position.set(0, -0.5, 2.5);
+  shipGroup.scale.set(0.3, 0.3, 0.3);
   scene.add(shipGroup);
 
   const shipMaterial = new THREE.MeshStandardMaterial({
@@ -157,19 +158,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     transparent: true,
     opacity: 0.85,
   });
-  const shipHull = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
-  shipHull.rotation.x = -Math.PI / 2;
-  const wingGeometry = new THREE.BoxGeometry(1.7, 0.04, 0.5);
-  const shipWingLeft = new THREE.Mesh(wingGeometry, shipMaterial);
-  shipWingLeft.position.set(-0.75, 0, 0.15);
-  const shipWingRight = new THREE.Mesh(wingGeometry, shipMaterial);
-  shipWingRight.position.set(0.75, 0, 0.15);
-  shipGroup.add(shipHull, shipWingLeft, shipWingRight);
 
-  // ponytail: loading a GLTF model — keeping primitives for now, swap when
-  // a model file is added to the repo. The emissive material + bloom already
-  // gives a glowy wireframe look. To swap: add a .glb to repo root, then:
-  // new GLTFLoader().load('ship.glb', (gltf) => { shipGroup.clear(); shipGroup.add(gltf.scene); });
+  new GLTFLoader().load('ship.glb', (gltf) => {
+    shipGroup.clear();
+    gltf.scene.traverse((child) => {
+      if (child.isMesh) {
+        child.material = shipMaterial;
+      }
+    });
+    shipGroup.add(gltf.scene);
+  });
 
   let mouseNX = 0;
   let mouseNY = 0;
