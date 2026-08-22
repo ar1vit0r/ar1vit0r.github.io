@@ -538,6 +538,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_multimodal: 'M.Sc. thesis: detects 7 programming behaviors from screen recordings using Vision-Language Models (Qwen2.5-VL). Evaluation with Cohen\'s kappa and F1.',
       project_langfuse: 'Open source LLM engineering platform — observability, evals, prompt management. Contributed to the ecosystem.',
       project_cuda: 'Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.',
+      project_hypsim: '16-bit CPU simulator with 3-pass assembler, macro processor, multi-file linker, and loader. Rust rewrite of SSCH. 68 tests.',
     },
     pt: {
       nav_about: 'Sobre', nav_skills: 'Skills', nav_projects: 'Projetos', nav_contact: 'Contato',
@@ -555,6 +556,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_multimodal: 'Dissertação de M.Sc.: detecta 7 comportamentos de programação em gravações de tela usando Vision-Language Models (Qwen2.5-VL). Avaliação com Cohen\'s kappa e F1.',
       project_langfuse: 'Plataforma open source de engenharia LLM — observabilidade, evals, gestão de prompts. Contribuí para o ecossistema.',
       project_cuda: 'Benchmark Pathfinder em CUDA via Gpotion DSL (sintaxe Elixir). Computação paralela acelerada por GPU.',
+      project_hypsim: 'Simulador de CPU 16-bit com montador de 3 passagens, processador de macros, linker multi-arquivo e loader. Reescrita em Rust do SSCH. 68 testes.',
     }
   };
 
