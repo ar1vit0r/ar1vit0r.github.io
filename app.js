@@ -179,19 +179,36 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     shipRight.add(gltf.scene);
   });
 
-  // Portal — torus ring at center, appears when ships meet
-  const portalGeo = new THREE.TorusGeometry(0.8, 0.05, 16, 64);
-  const portalMat = new THREE.MeshStandardMaterial({
-    color: 0x8800ff,
-    emissive: 0x8800ff,
-    emissiveIntensity: 3,
-    transparent: true,
-    opacity: 0,
+  // Portal — multi-ring vortex with glowing core
+  const portalGroup = new THREE.Group();
+  portalGroup.position.set(0, -0.5, 2.5);
+  scene.add(portalGroup);
+
+  const PORTAL_RINGS = [
+    { radius: 0.3, tube: 0.02, color: 0x00e6c8, speed: 0.08 },  // inner cyan
+    { radius: 0.6, tube: 0.03, color: 0x8b5cf6, speed: -0.05 }, // mid magenta
+    { radius: 0.9, tube: 0.04, color: 0x00e6c8, speed: 0.03 },  // outer cyan
+  ];
+  const portalRings = PORTAL_RINGS.map((cfg) => {
+    const geo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, 64);
+    const mat = new THREE.MeshStandardMaterial({
+      color: cfg.color, emissive: cfg.color,
+      emissiveIntensity: 0.8, transparent: true, opacity: 0,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = Math.PI / 2;
+    portalGroup.add(mesh);
+    return { mesh, mat, cfg };
   });
-  const portal = new THREE.Mesh(portalGeo, portalMat);
-  portal.position.set(0, -0.5, 2.5);
-  portal.rotation.x = Math.PI / 2;
-  scene.add(portal);
+
+  // Portal core — glowing sphere
+  const coreGeo = new THREE.SphereGeometry(0.15, 32, 32);
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0x8b5cf6,
+    emissiveIntensity: 1.5, transparent: true, opacity: 0,
+  });
+  const portalCore = new THREE.Mesh(coreGeo, coreMat);
+  portalGroup.add(portalCore);
 
   let mouseNX = 0;
   let mouseNY = 0;
@@ -297,9 +314,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       // Portal appears at center as ships converge
       if (now > portalAppearTime) {
         const portalProgress = Math.min((now - portalAppearTime) / 600, 1);
-        portalMat.opacity = Math.min(portalProgress * 2, 1);
-        portal.rotation.z += 0.05;
-        portal.scale.setScalar(0.5 + portalProgress * 1.5);
+        const pulse = 0.8 + Math.sin(now * 0.01) * 0.2;
+        for (const ring of portalRings) {
+          ring.mat.opacity = Math.min(portalProgress * 2, 1) * pulse;
+          ring.mesh.rotation.z += ring.cfg.speed;
+          ring.mesh.scale.setScalar(0.5 + portalProgress * 1.5);
+        }
+        coreMat.opacity = Math.min(portalProgress * 2, 1) * pulse;
+        portalCore.scale.setScalar(0.5 + portalProgress * 2);
+        portalGroup.rotation.z += 0.02;
       }
     }
 
@@ -311,11 +334,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       trailMat.opacity = 0;
 
       // Portal fades out
-      if (portalMat.opacity > 0) {
-        portalMat.opacity = Math.max(0, portalMat.opacity - 0.02);
-        portal.rotation.z += 0.08;
-        if (portalMat.opacity <= 0) {
-          portal.visible = false;
+      if (portalRings[0].mat.opacity > 0) {
+        for (const ring of portalRings) {
+          ring.mat.opacity = Math.max(0, ring.mat.opacity - 0.015);
+          ring.mesh.rotation.z += ring.cfg.speed * 2;
+        }
+        coreMat.opacity = Math.max(0, coreMat.opacity - 0.015);
+        portalGroup.rotation.z += 0.06;
+        if (coreMat.opacity <= 0) {
+          portalGroup.visible = false;
         }
       }
     }
