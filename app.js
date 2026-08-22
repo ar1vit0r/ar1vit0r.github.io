@@ -30,6 +30,7 @@
       nav.classList.add('visible');
       setTimeout(() => main.classList.add('visible'), 200);
       setTimeout(() => footer.classList.add('visible'), 400);
+      setTimeout(() => document.querySelector('.hero').classList.add('visible'), 300);
       initScrollReveal();
     }, 600);
   }
