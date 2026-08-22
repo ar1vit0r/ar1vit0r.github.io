@@ -3,21 +3,21 @@
    ============================================ */
 
 :root {
-  --bg: #030508;
-  --bg-card: rgba(6, 10, 18, 0.85);
-  --border: rgba(0, 230, 200, 0.08);
-  --cyan: #00c4aa;
-  --magenta: #a855f7;
-  --green: #00c853;
-  --amber: #ff9800;
-  --text: #b0bec5;
-  --text-dim: #4a5568;
-  --text-heading: #e0e0e0;
+  --bg: #020305;
+  --bg-card: rgba(4, 7, 12, 0.9);
+  --border: rgba(0, 180, 160, 0.06);
+  --cyan: #00a896;
+  --magenta: #8b5cf6;
+  --green: #00a84d;
+  --amber: #d97706;
+  --text: #8899aa;
+  --text-dim: #3a4a5a;
+  --text-heading: #c0c8d0;
   --font-display: 'Orbitron', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --font-body: 'Inter', sans-serif;
-  --glow-cyan: 0 0 15px rgba(0, 196, 170, 0.25);
-  --glow-magenta: 0 0 15px rgba(168, 85, 247, 0.25);
+  --glow-cyan: 0 0 12px rgba(0, 168, 150, 0.2);
+  --glow-magenta: 0 0 12px rgba(139, 92, 246, 0.2);
 }
 
 *, *::before, *::after {
@@ -98,9 +98,9 @@ body::before {
   inset: 0;
   z-index: -2;
   background: 
-    radial-gradient(ellipse at 20% 50%, rgba(0, 196, 170, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(168, 85, 247, 0.03) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(0, 200, 83, 0.02) 0%, transparent 50%);
+    radial-gradient(ellipse at 20% 50%, rgba(0, 168, 150, 0.025) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.02) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(0, 168, 77, 0.015) 0%, transparent 50%);
   animation: gradientShift 20s ease infinite;
 }
 
@@ -116,8 +116,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: 
-    linear-gradient(rgba(0, 196, 170, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 196, 170, 0.02) 1px, transparent 1px);
+    linear-gradient(rgba(0, 168, 150, 0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 168, 150, 0.012) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
