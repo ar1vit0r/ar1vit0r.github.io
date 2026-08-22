@@ -159,10 +159,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   shipLeft.position.set(-3, -0.5, 2.5);
   const hullL = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
   hullL.rotation.x = -Math.PI / 2;
-  const wingL = new THREE.BoxGeometry(1.7, 0.04, 0.5);
-  shipLeft.add(hullL);
-  shipLeft.add(Object.assign(new THREE.Mesh(wingL, shipMaterial), { position: new THREE.Vector3(-0.75, 0, 0.15) }));
-  shipLeft.add(Object.assign(new THREE.Mesh(wingL, shipMaterial), { position: new THREE.Vector3(0.75, 0, 0.15) }));
+  const wingGeoL = new THREE.BoxGeometry(1.7, 0.04, 0.5);
+  const wingL1 = new THREE.Mesh(wingGeoL, shipMaterial);
+  wingL1.position.set(-0.75, 0, 0.15);
+  const wingL2 = new THREE.Mesh(wingGeoL, shipMaterial);
+  wingL2.position.set(0.75, 0, 0.15);
+  shipLeft.add(hullL, wingL1, wingL2);
   scene.add(shipLeft);
 
   // Right ship — GLTF model
@@ -295,7 +297,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       // Portal appears at center as ships converge
       if (now > portalAppearTime) {
         const portalProgress = Math.min((now - portalAppearTime) / 600, 1);
-        portalMat.opacity = portalProgress * 2;
+        portalMat.opacity = Math.min(portalProgress * 2, 1);
         portal.rotation.z += 0.05;
         portal.scale.setScalar(0.5 + portalProgress * 1.5);
       }
@@ -310,7 +312,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
       // Portal fades out
       if (portalMat.opacity > 0) {
-        portalMat.opacity -= 0.02;
+        portalMat.opacity = Math.max(0, portalMat.opacity - 0.02);
         portal.rotation.z += 0.08;
         if (portalMat.opacity <= 0) {
           portal.visible = false;
