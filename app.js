@@ -97,31 +97,52 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 
-  const PARTICLE_COUNT = 900;
-  const positions = new Float32Array(PARTICLE_COUNT * 3);
-  const colors = new Float32Array(PARTICLE_COUNT * 3);
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 24;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 24;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 48;
-    // Nebula gradient: cyan to magenta based on depth
-    const t = (positions[i * 3 + 2] + 24) / 48; // 0..1
-    colors[i * 3]     = 0.0 + t * 0.8;   // R
-    colors[i * 3 + 1] = 0.9 - t * 0.5;   // G
-    colors[i * 3 + 2] = 0.78 + t * 0.2;  // B
-  }
-  const particleGeometry = new THREE.BufferGeometry();
-  particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const particleMaterial = new THREE.PointsMaterial({
-    size: 0.05,
-    transparent: true,
-    opacity: 0.7,
-    sizeAttenuation: true,
-    vertexColors: true,
+  // Parallax star layers: near/mid/far at different depths and sizes
+  const LAYERS = [
+    { count: 200, zMin: -48, zMax: -16, size: 0.03, speed: 0.4 },  // far, slow
+    { count: 400, zMin: -16, zMax: 8,   size: 0.05, speed: 0.7 },  // mid
+    { count: 300, zMin: 8,   zMax: 24,  size: 0.08, speed: 1.0 },  // near, fast
+  ];
+  const particleLayers = LAYERS.map((cfg) => {
+    const positions = new Float32Array(cfg.count * 3);
+    const colors = new Float32Array(cfg.count * 3);
+    for (let i = 0; i < cfg.count; i++) {
+      positions[i * 3]     = (Math.random() - 0.5) * 24;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 24;
+      positions[i * 3 + 2] = cfg.zMin + Math.random() * (cfg.zMax - cfg.zMin);
+      const t = (positions[i * 3 + 2] - cfg.zMin) / (cfg.zMax - cfg.zMin);
+      colors[i * 3]     = t * 0.8;
+      colors[i * 3 + 1] = 0.9 - t * 0.5;
+      colors[i * 3 + 2] = 0.78 + t * 0.2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const mat = new THREE.PointsMaterial({
+      size: cfg.size, transparent: true, opacity: 0.7,
+      sizeAttenuation: true, vertexColors: true,
+    });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+    return { geo, points, cfg };
   });
-  const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
-  scene.add(particlePoints);
+
+  // Engine trail particles (spawn near ship, streak backward during warp)
+  const TRAIL_COUNT = 50;
+  const trailPositions = new Float32Array(TRAIL_COUNT * 3);
+  for (let i = 0; i < TRAIL_COUNT; i++) {
+    trailPositions[i * 3]     = (Math.random() - 0.5) * 0.3;
+    trailPositions[i * 3 + 1] = -0.5 + (Math.random() - 0.5) * 0.2;
+    trailPositions[i * 3 + 2] = 2.5 + Math.random() * 2;
+  }
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+  const trailMat = new THREE.PointsMaterial({
+    color: 0x00ffff, size: 0.04, transparent: true, opacity: 0,
+    sizeAttenuation: true, blending: THREE.AdditiveBlending,
+  });
+  const trailPoints = new THREE.Points(trailGeo, trailMat);
+  scene.add(trailPoints);
 
   // Warship (GLTF model with bloom, boot sequence only)
   const shipGroup = new THREE.Group();
@@ -159,10 +180,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const WARP_FAR_Z = -40;
   const WARP_EXIT_DURATION = 1500;
   const SHIP_FADE_DURATION = 1500;
+  let cameraShakeUntil = 0;
 
   function triggerWarpExit() {
     warpExitStart = performance.now();
     shipFadeStart = performance.now();
+    cameraShakeUntil = performance.now() + 300;
   }
 
   function resizeParticles() {
@@ -189,28 +212,44 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const now = performance.now();
 
     if (warpActive && warpExitStart) {
-      // Gradual deceleration from warp to ambient rotation
       const elapsed = now - warpExitStart;
       const progress = Math.min(elapsed / WARP_EXIT_DURATION, 1);
-      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
 
-      // Particles: warp speed fades to zero, then ambient rotation takes over
+      // Parallax: each layer moves at its own speed
       const warpSpeed = WARP_SPEED * 4 * (1 - eased);
       if (warpSpeed > 0.001) {
-        const pos = particleGeometry.attributes.position.array;
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          const idx = i * 3;
-          pos[idx + 2] += warpSpeed;
-          if (pos[idx + 2] > camera.position.z) {
-            pos[idx] = (Math.random() - 0.5) * 24;
-            pos[idx + 1] = (Math.random() - 0.5) * 24;
-            pos[idx + 2] = WARP_FAR_Z;
+        for (const layer of particleLayers) {
+          const pos = layer.geo.attributes.position.array;
+          const speed = warpSpeed * layer.cfg.speed;
+          for (let i = 0; i < layer.cfg.count; i++) {
+            const idx = i * 3;
+            pos[idx + 2] += speed;
+            if (pos[idx + 2] > camera.position.z) {
+              pos[idx]     = (Math.random() - 0.5) * 24;
+              pos[idx + 1] = (Math.random() - 0.5) * 24;
+              pos[idx + 2] = layer.cfg.zMin;
+            }
           }
+          layer.geo.attributes.position.needsUpdate = true;
         }
-        particleGeometry.attributes.position.needsUpdate = true;
       } else {
         warpActive = false;
       }
+
+      // Engine trail: visible during warp, streaks backward
+      trailMat.opacity = 0.6 * (1 - eased);
+      const tPos = trailGeo.attributes.position.array;
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        const idx = i * 3;
+        tPos[idx + 2] += warpSpeed * 1.5;
+        if (tPos[idx + 2] > 6) {
+          tPos[idx]     = (Math.random() - 0.5) * 0.3;
+          tPos[idx + 1] = -0.5 + (Math.random() - 0.5) * 0.2;
+          tPos[idx + 2] = 2.5 + Math.random() * 0.5;
+        }
+      }
+      trailGeo.attributes.position.needsUpdate = true;
 
       // Ship wobble fades out with the warp
       shipGroup.rotation.z = Math.sin(now * 0.002) * 0.05 * (1 - eased);
@@ -218,8 +257,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     }
 
     if (!warpActive) {
-      particlePoints.rotation.y += 0.0006;
-      particlePoints.rotation.x += 0.0002;
+      for (const layer of particleLayers) {
+        layer.points.rotation.y += 0.0006 * layer.cfg.speed;
+        layer.points.rotation.x += 0.0002 * layer.cfg.speed;
+      }
+      trailMat.opacity = 0;
     }
 
     if (shipFadeStart) {
@@ -233,8 +275,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       }
     }
 
-    camera.position.x += (mouseNX * 1.5 - camera.position.x) * 0.02;
-    camera.position.y += (-mouseNY * 1.5 - camera.position.y) * 0.02;
+    // Camera shake on warp exit
+    let shakeX = 0, shakeY = 0;
+    if (now < cameraShakeUntil) {
+      const intensity = 0.15 * (1 - (now - (cameraShakeUntil - 300)) / 300);
+      shakeX = (Math.random() - 0.5) * intensity;
+      shakeY = (Math.random() - 0.5) * intensity;
+    }
+
+    camera.position.x += (mouseNX * 1.5 + shakeX - camera.position.x) * 0.02;
+    camera.position.y += (-mouseNY * 1.5 + shakeY - camera.position.y) * 0.02;
     camera.lookAt(scene.position);
     composer.render();
     requestAnimationFrame(animateParticles);
