@@ -42,10 +42,11 @@
     <div class="nav-inner">
       <a href="#hero" class="nav-logo glitch-hover" data-text="ar1vit0r">ar1vit0r</a>
       <div class="nav-links">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#skills" class="nav-link">Skills</a>
-        <a href="#projects" class="nav-link">Projects</a>
-        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#about" class="nav-link" data-i18n="nav_about">About</a>
+        <a href="#skills" class="nav-link" data-i18n="nav_skills">Skills</a>
+        <a href="#projects" class="nav-link" data-i18n="nav_projects">Projects</a>
+        <a href="#contact" class="nav-link" data-i18n="nav_contact">Contact</a>
+        <button id="lang-toggle" class="lang-toggle">PT/EN</button>
       </div>
     </div>
   </nav>
@@ -55,17 +56,17 @@
     <!-- Hero -->
     <section id="hero" class="section hero">
       <div class="hero-content">
-        <p class="hero-tag">&lt;ai-ml-engineer/&gt;</p>
+        <p class="hero-tag" data-i18n="hero_tag">&lt;ai-ml-engineer/&gt;</p>
         <h1 class="hero-name glitch" data-text="ar1vit0r">ar1vit0r</h1>
-        <p class="hero-role">Ari Vítor Lazzarotto — Helping to make <span class="cyan">sci-fi</span> <span class="magenta">real</span>.</p>
+        <p class="hero-role"><span data-i18n="hero_name">Ari Vítor Lazzarotto</span> — <span data-i18n="hero_role">Helping to make <span class="cyan">sci-fi</span> <span class="magenta">real</span></span>.</p>
         <div class="hero-status">
           <span class="status-dot"></span>
-          <span class="status-text">System online — Open to work</span>
+          <span class="status-text" data-i18n="hero_status">System online — Open to work</span>
         </div>
         <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">View Projects</a>
-          <a href="resume.pdf" target="_blank" class="btn btn-ghost">Resume</a>
-          <a href="#contact" class="btn btn-ghost">Contact</a>
+          <a href="#projects" class="btn btn-primary" data-i18n="hero_projects">View Projects</a>
+          <a href="resume.pdf" target="_blank" class="btn btn-ghost" data-i18n="hero_resume">Resume</a>
+          <a href="#contact" class="btn btn-ghost" data-i18n="hero_contact">Contact</a>
         </div>
       </div>
       <div class="scroll-indicator">
@@ -77,15 +78,15 @@
     <!-- About -->
     <section id="about" class="section">
       <div class="container">
-        <h2 class="section-title reveal">// ABOUT</h2>
+        <h2 class="section-title reveal" data-i18n="about_title">// ABOUT</h2>
         <div class="about-grid">
           <div class="glass-card reveal">
             <div class="card-header">
               <span class="card-icon">&#9672;</span>
               <span class="card-label">PROFILE.SYS</span>
             </div>
-            <p>AI/ML Engineer with hands-on experience building <span class="cyan">production-grade LLM applications</span> and CI/CD-integrated ML pipelines. Skilled in prompt engineering, security hardening for AI agents, and MLOps.</p>
-            <p>M.Sc. in Computer Science at UFPel. Currently building local-first AI agents and researching multimodal vision-language models.</p>
+            <p data-i18n="about_p1">AI/ML Engineer with hands-on experience building <span class="cyan">production-grade LLM applications</span> and CI/CD-integrated ML pipelines. Skilled in prompt engineering, security hardening for AI agents, and MLOps.</p>
+            <p data-i18n="about_p2">M.Sc. in Computer Science at UFPel. Currently building local-first AI agents and researching multimodal vision-language models.</p>
           </div>
           <div class="about-stats reveal">
             <div class="stat-card glass-card">
@@ -162,10 +163,16 @@
     <!-- Projects -->
     <section id="projects" class="section">
       <div class="container">
-        <h2 class="section-title reveal">// PROJECTS</h2>
+        <h2 class="section-title reveal" data-i18n="projects_title">// PROJECTS</h2>
+        <div class="project-filters reveal">
+          <button class="filter-btn active" data-filter="all" data-i18n="filter_all">All</button>
+          <button class="filter-btn" data-filter="ai">AI/ML</button>
+          <button class="filter-btn" data-filter="systems">Systems</button>
+          <button class="filter-btn" data-filter="oss">Open Source</button>
+        </div>
         <div class="projects-grid">
 
-          <a href="https://github.com/open-jarvis/OpenJarvis" target="_blank" class="project-card glass-card reveal">
+          <a href="https://github.com/open-jarvis/OpenJarvis" target="_blank" class="project-card glass-card reveal" data-category="ai oss">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -173,7 +180,7 @@
               </div>
             </div>
             <h3 class="project-title cyan">OpenJarvis</h3>
-            <p class="project-desc">Local-first personal AI agent framework. On-device agents with security guardrails, capability-based RBAC, and PII redaction. Stanford-affiliated open source.</p>
+            <p class="project-desc" data-i18n="project_openjarvis">Local-first personal AI agent framework. On-device agents with security guardrails, capability-based RBAC, and PII redaction. Stanford-affiliated open source.</p>
             <div class="project-tags">
               <span class="tag">Python</span>
               <span class="tag">Rust</span>
@@ -182,7 +189,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/ar1vit0r/multimodal_video_annotation" target="_blank" class="project-card glass-card reveal">
+          <a href="https://github.com/ar1vit0r/multimodal_video_annotation" target="_blank" class="project-card glass-card reveal" data-category="ai">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -190,7 +197,7 @@
               </div>
             </div>
             <h3 class="project-title magenta">Multimodal Video Annotation</h3>
-            <p class="project-desc">M.Sc. thesis: detects 7 programming behaviors from screen recordings using Vision-Language Models (Qwen2.5-VL). Evaluation with Cohen's kappa and F1.</p>
+            <p class="project-desc" data-i18n="project_multimodal">M.Sc. thesis: detects 7 programming behaviors from screen recordings using Vision-Language Models (Qwen2.5-VL). Evaluation with Cohen's kappa and F1.</p>
             <div class="project-tags">
               <span class="tag">Python</span>
               <span class="tag">VLM</span>
@@ -198,7 +205,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/ar1vit0r/langfuse" target="_blank" class="project-card glass-card reveal">
+          <a href="https://github.com/ar1vit0r/langfuse" target="_blank" class="project-card glass-card reveal" data-category="ai oss">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -206,7 +213,7 @@
               </div>
             </div>
             <h3 class="project-title green">Langfuse (contributor)</h3>
-            <p class="project-desc">Open source LLM engineering platform — observability, evals, prompt management. Contributed to the ecosystem.</p>
+            <p class="project-desc" data-i18n="project_langfuse">Open source LLM engineering platform — observability, evals, prompt management. Contributed to the ecosystem.</p>
             <div class="project-tags">
               <span class="tag">Python</span>
               <span class="tag">LLM</span>
@@ -214,7 +221,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/ar1vit0r/pathfinder_gpotion" target="_blank" class="project-card glass-card reveal">
+          <a href="https://github.com/ar1vit0r/pathfinder_gpotion" target="_blank" class="project-card glass-card reveal" data-category="systems">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -222,7 +229,7 @@
               </div>
             </div>
             <h3 class="project-title cyan">CUDA Pathfinder</h3>
-            <p class="project-desc">Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.</p>
+            <p class="project-desc" data-i18n="project_cuda">Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.</p>
             <div class="project-tags">
               <span class="tag">CUDA</span>
               <span class="tag">Elixir</span>
@@ -281,28 +288,31 @@
     <!-- Contact -->
     <section id="contact" class="section">
       <div class="container">
-        <h2 class="section-title reveal">// CONTACT</h2>
-        <div class="contact-content reveal">
-          <p class="contact-text">Want to collaborate, discuss AI, or just say hello?</p>
-          <div class="contact-terminal glass-card">
-            <div class="terminal-bar">
-              <span class="terminal-dot red"></span>
-              <span class="terminal-dot yellow"></span>
-              <span class="terminal-dot green"></span>
-              <span class="terminal-title">transmission.sh</span>
-            </div>
-            <div class="terminal-body">
-              <p><span class="green">$</span> whoami</p>
-              <p class="terminal-output">ar1vit0r — Developer, AI Enthusiast, Open Source Contributor</p>
-              <p><span class="green">$</span> echo $CONTACT</p>
-              <p class="terminal-output">
-                <a href="https://github.com/ar1vit0r" target="_blank" class="terminal-link">GitHub</a> |
-                <a href="https://linkedin.com/in/ar1vit0r" target="_blank" class="terminal-link">LinkedIn</a> |
-                <a href="mailto:arivitordasilva@gmail.com" class="terminal-link">Email</a>
-              </p>
-              <p><span class="green">$</span> <span class="blink">_</span></p>
+        <h2 class="section-title reveal" data-i18n="contact_title">// CONTACT</h2>
+        <div class="contact-grid reveal">
+          <div class="contact-info">
+            <p class="contact-text" data-i18n="contact_text">Want to collaborate, discuss AI, or just say hello?</p>
+            <div class="contact-links">
+              <a href="https://github.com/ar1vit0r" target="_blank" class="contact-link glass-card">
+                <span class="contact-link-icon">&#128187;</span>
+                <span>GitHub</span>
+              </a>
+              <a href="https://linkedin.com/in/ar1vit0r" target="_blank" class="contact-link glass-card">
+                <span class="contact-link-icon">&#128279;</span>
+                <span>LinkedIn</span>
+              </a>
+              <a href="mailto:arivitordasilva@gmail.com" class="contact-link glass-card">
+                <span class="contact-link-icon">&#9993;</span>
+                <span>Email</span>
+              </a>
             </div>
           </div>
+          <form class="contact-form glass-card" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+            <input type="text" name="name" placeholder="Name" required class="form-input">
+            <input type="email" name="email" placeholder="Email" required class="form-input">
+            <textarea name="message" placeholder="Message" rows="4" required class="form-input"></textarea>
+            <button type="submit" class="btn btn-primary" data-i18n="contact_send">Send Transmission</button>
+          </form>
         </div>
       </div>
     </section>
