@@ -531,16 +531,6 @@
   // --- Smooth Parallax ---
   window.addEventListener('scroll', () => {
     const scrolled = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = scrolled / docHeight;
-
-    // Day/Night mode
-    if (scrollPercent > 0.5) {
-      document.body.classList.add('day-mode');
-    } else {
-      document.body.classList.remove('day-mode');
-    }
-
     document.querySelectorAll('.section-title').forEach((el) => {
       const speed = 0.05;
       el.style.transform = `translateY(${scrolled * speed}px)`;
