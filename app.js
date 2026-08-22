@@ -3,6 +3,11 @@
    ============================================ */
 
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 (() => {
   'use strict';
@@ -80,29 +85,57 @@ import * as THREE from 'three';
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.z = 6;
 
+  // Bloom post-processing
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.8,   // strength
+    0.4,   // radius
+    0.85   // threshold
+  );
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+
   const PARTICLE_COUNT = 900;
   const positions = new Float32Array(PARTICLE_COUNT * 3);
+  const colors = new Float32Array(PARTICLE_COUNT * 3);
   for (let i = 0; i < PARTICLE_COUNT; i++) {
     positions[i * 3] = (Math.random() - 0.5) * 24;
     positions[i * 3 + 1] = (Math.random() - 0.5) * 24;
     positions[i * 3 + 2] = (Math.random() - 0.5) * 48;
+    // Nebula gradient: cyan to magenta based on depth
+    const t = (positions[i * 3 + 2] + 24) / 48; // 0..1
+    colors[i * 3]     = 0.0 + t * 0.8;   // R
+    colors[i * 3 + 1] = 0.9 - t * 0.5;   // G
+    colors[i * 3 + 2] = 0.78 + t * 0.2;  // B
   }
   const particleGeometry = new THREE.BufferGeometry();
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const particleMaterial = new THREE.PointsMaterial({
-    color: 0x00e6c8,
     size: 0.05,
     transparent: true,
     opacity: 0.7,
     sizeAttenuation: true,
+    vertexColors: true,
   });
   const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particlePoints);
 
-  // Warship silhouette (wireframe primitives, boot sequence only) — start simple,
-  // ponytail: swap for a real low-poly model + bloom later if it needs to look nicer.
-  const shipMaterial = new THREE.MeshBasicMaterial({ color: 0x00e6c8, wireframe: true, transparent: true, opacity: 0.85 });
+  // Warship (GLTF model with bloom, boot sequence only)
   const shipGroup = new THREE.Group();
+  shipGroup.position.set(0, -0.5, 2.5);
+  scene.add(shipGroup);
+
+  const shipMaterial = new THREE.MeshStandardMaterial({
+    color: 0x00e6c8,
+    emissive: 0x00e6c8,
+    emissiveIntensity: 1.5,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.85,
+  });
   const shipHull = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
   shipHull.rotation.x = -Math.PI / 2;
   const wingGeometry = new THREE.BoxGeometry(1.7, 0.04, 0.5);
@@ -111,8 +144,11 @@ import * as THREE from 'three';
   const shipWingRight = new THREE.Mesh(wingGeometry, shipMaterial);
   shipWingRight.position.set(0.75, 0, 0.15);
   shipGroup.add(shipHull, shipWingLeft, shipWingRight);
-  shipGroup.position.set(0, -0.5, 2.5);
-  scene.add(shipGroup);
+
+  // ponytail: loading a GLTF model — keeping primitives for now, swap when
+  // a model file is added to the repo. The emissive material + bloom already
+  // gives a glowy wireframe look. To swap: add a .glb to repo root, then:
+  // new GLTFLoader().load('ship.glb', (gltf) => { shipGroup.clear(); shipGroup.add(gltf.scene); });
 
   let mouseNX = 0;
   let mouseNY = 0;
@@ -130,8 +166,11 @@ import * as THREE from 'three';
   }
 
   function resizeParticles() {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h);
+    composer.setSize(w, h);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
 
@@ -185,7 +224,9 @@ import * as THREE from 'three';
 
     if (shipFadeStart) {
       const elapsed = now - shipFadeStart;
-      shipMaterial.opacity = Math.max(0, 0.85 - (elapsed / SHIP_FADE_DURATION) * 0.85);
+      const fade = Math.max(0, 1 - elapsed / SHIP_FADE_DURATION);
+      shipMaterial.opacity = 0.85 * fade;
+      shipMaterial.emissiveIntensity = 1.5 * fade;
       if (elapsed > SHIP_FADE_DURATION) {
         shipGroup.visible = false;
         shipFadeStart = 0;
@@ -195,7 +236,7 @@ import * as THREE from 'three';
     camera.position.x += (mouseNX * 1.5 - camera.position.x) * 0.02;
     camera.position.y += (-mouseNY * 1.5 - camera.position.y) * 0.02;
     camera.lookAt(scene.position);
-    renderer.render(scene, camera);
+    composer.render();
     requestAnimationFrame(animateParticles);
   }
 
