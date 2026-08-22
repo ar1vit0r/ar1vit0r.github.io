@@ -116,11 +116,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image: 
-    linear-gradient(rgba(0, 196, 170, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 196, 170, 0.015) 1px, transparent 1px);
+    linear-gradient(rgba(0, 196, 170, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 196, 170, 0.02) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  animation: hudGridDrift 60s linear infinite;
+}
+
+@keyframes hudGridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 60px 60px, 60px 60px; }
 }
 
 a { color: inherit; text-decoration: none; }
@@ -226,14 +232,18 @@ a { color: inherit; text-decoration: none; }
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
+  background: linear-gradient(
+    180deg,
     transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px,
-    rgba(0, 0, 0, 0.03) 4px
+    rgba(0, 230, 200, 0.015),
+    transparent
   );
-  opacity: 0.4;
+  animation: hudScan 4s linear infinite;
+}
+
+@keyframes hudScan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
 }
 
 /* ============================================
@@ -662,6 +672,12 @@ a { color: inherit; text-decoration: none; }
     0 8px 32px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transform: translateY(-6px);
+  animation: hudBreathe 2.6s ease-in-out infinite;
+}
+
+@keyframes hudBreathe {
+  0%, 100% { box-shadow: 0 0 0 1px var(--border), 0 0 0 0 rgba(0, 230, 200, 0); }
+  50% { box-shadow: 0 0 0 1px rgba(0, 230, 200, 0.2), 0 0 24px -4px rgba(0, 230, 200, 0.15); }
 }
 
 /* ============================================
