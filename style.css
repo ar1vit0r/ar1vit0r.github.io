@@ -36,6 +36,59 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   cursor: none;
+  transition: background-color 0.8s ease;
+}
+
+body.day-mode {
+  background: #e8edf2;
+  color: #1a1a2e;
+}
+
+body.day-mode .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+body.day-mode .section-title {
+  color: #0a0a1a;
+}
+
+body.day-mode .section-title::after {
+  background: linear-gradient(90deg, #0a0a1a, #c77dff);
+}
+
+body.day-mode .hero-tag,
+body.day-mode .stat-label,
+body.day-mode .project-desc,
+body.day-mode .contact-text,
+body.day-mode .timeline-place,
+body.day-mode .nav-link {
+  color: #5a6a7a;
+}
+
+body.day-mode .hero-role {
+  color: #3a4a5a;
+}
+
+body.day-mode .tag {
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #5a6a7a;
+}
+
+body.day-mode .footer-text {
+  color: #5a6a7a;
+}
+
+body.day-mode .nav.scrolled {
+  background: rgba(232, 237, 242, 0.9);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
 }
 
 /* Animated gradient background */
@@ -1071,6 +1124,61 @@ textarea.form-input {
 .scramble-dim {
   opacity: 0.4;
   color: var(--magenta);
+}
+
+/* Text Reveal */
+.reveal-text {
+  overflow: hidden;
+}
+
+.reveal-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal-text.visible .reveal-word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Marquee */
+.marquee-section {
+  padding: 60px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 20s linear infinite;
+}
+
+.marquee-content {
+  display: flex;
+  gap: 40px;
+  padding-right: 40px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.marquee-content span {
+  color: var(--cyan);
+  margin: 0 8px;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 /* ============================================

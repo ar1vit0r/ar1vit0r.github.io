@@ -370,6 +370,61 @@
 
   setLang(currentLang);
 
+  // --- Text Reveal on Scroll ---
+  document.querySelectorAll('[data-reveal]').forEach((el) => {
+    const html = el.innerHTML;
+    // Split by words but preserve HTML tags
+    const text = el.textContent;
+    const words = text.split(/\s+/);
+    el.innerHTML = words.map((word, i) =>
+      `<span class="reveal-word" style="transition-delay: ${i * 0.05}s">${word}</span>`
+    ).join(' ');
+    el.classList.add('reveal-text');
+  });
+
+  const revealTextObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.reveal-text').forEach((el) => {
+    revealTextObserver.observe(el);
+  });
+
+  // --- Number Counter ---
+  function animateCounter(el, target, suffix = '') {
+    let current = 0;
+    const increment = target / 40;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = Math.floor(current) + suffix;
+    }, 30);
+  }
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && !entry.target.dataset.counted) {
+        entry.target.dataset.counted = 'true';
+        const text = entry.target.textContent;
+        const match = text.match(/(\d+)(\+?)/);
+        if (match) {
+          animateCounter(entry.target, parseInt(match[1]), match[2]);
+        }
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-number').forEach((el) => {
+    counterObserver.observe(el);
+  });
+
   // --- Text Scramble ---
   class TextScramble {
     constructor(el) {
@@ -476,6 +531,16 @@
   // --- Smooth Parallax ---
   window.addEventListener('scroll', () => {
     const scrolled = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = scrolled / docHeight;
+
+    // Day/Night mode
+    if (scrollPercent > 0.5) {
+      document.body.classList.add('day-mode');
+    } else {
+      document.body.classList.remove('day-mode');
+    }
+
     document.querySelectorAll('.section-title').forEach((el) => {
       const speed = 0.05;
       el.style.transform = `translateY(${scrolled * speed}px)`;
