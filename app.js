@@ -157,20 +157,20 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   // Left ship — wireframe primitives
   const shipLeft = new THREE.Group();
   shipLeft.position.set(-3, -0.5, 2.5);
-  const hullL = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
+  const hullL = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1.2, 6), shipMaterial);
   hullL.rotation.x = -Math.PI / 2;
-  const wingGeoL = new THREE.BoxGeometry(1.7, 0.04, 0.5);
+  const wingGeoL = new THREE.BoxGeometry(1.2, 0.04, 0.4);
   const wingL1 = new THREE.Mesh(wingGeoL, shipMaterial);
-  wingL1.position.set(-0.75, 0, 0.15);
+  wingL1.position.set(-0.5, 0, 0.1);
   const wingL2 = new THREE.Mesh(wingGeoL, shipMaterial);
-  wingL2.position.set(0.75, 0, 0.15);
+  wingL2.position.set(0.5, 0, 0.1);
   shipLeft.add(hullL, wingL1, wingL2);
   scene.add(shipLeft);
 
   // Right ship — GLTF model
   const shipRight = new THREE.Group();
   shipRight.position.set(3, -0.5, 2.5);
-  shipRight.scale.set(0.3, 0.3, 0.3);
+  shipRight.scale.set(0.2, 0.2, 0.2);
   scene.add(shipRight);
   new GLTFLoader().load('ship.glb', (gltf) => {
     gltf.scene.traverse((child) => {
@@ -179,95 +179,104 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     shipRight.add(gltf.scene);
   });
 
-  // Portal — enhanced realistic vortex
+  // Portal — Stargate-inspired design
   const portalGroup = new THREE.Group();
   portalGroup.position.set(0, -0.5, 2.5);
   scene.add(portalGroup);
 
-  // Rings with noise wobble — custom vertex displacement
-  const PORTAL_RINGS = [
-    { radius: 0.3, tube: 0.02, segments: 64, color: 0x00e6c8, speed: 0.08, wobble: 0.008 },
-    { radius: 0.6, tube: 0.03, segments: 6,  color: 0x8b5cf6, speed: -0.05, wobble: 0.012 },
-    { radius: 0.9, tube: 0.04, segments: 4,  color: 0x00e6c8, speed: 0.03, wobble: 0.015 },
-  ];
-  const portalRings = PORTAL_RINGS.map((cfg) => {
-    const geo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, cfg.segments);
-    const basePositions = new Float32Array(geo.attributes.position.array);
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: 0x888888, metalness: 0.7, roughness: 0.3,
+    emissive: 0x222222, emissiveIntensity: 0.2,
+  });
+  const ringMatDark = new THREE.MeshStandardMaterial({
+    color: 0x555555, metalness: 0.8, roughness: 0.4,
+  });
+
+  // Outer ring — thick grey torus
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.12, 16, 64), ringMat);
+  portalGroup.add(outerRing);
+
+  // Inner ring — thinner, rotates independently
+  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 12, 64), ringMatDark);
+  portalGroup.add(innerRing);
+
+  // Glyph segments — small boxes around inner ring
+  const glyphCount = 36;
+  const glyphs = [];
+  for (let i = 0; i < glyphCount; i++) {
+    const angle = (i / glyphCount) * Math.PI * 2;
+    const geo = new THREE.BoxGeometry(0.04, 0.02, 0.08);
     const mat = new THREE.MeshStandardMaterial({
-      color: cfg.color, emissive: cfg.color,
-      emissiveIntensity: 0.8, transparent: true, opacity: 0,
+      color: 0x999999, metalness: 0.6, roughness: 0.3,
     });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.rotation.x = Math.PI / 2;
-    portalGroup.add(mesh);
-    return { mesh, mat, cfg, geo, basePositions };
-  });
+    const glyph = new THREE.Mesh(geo, mat);
+    glyph.position.set(Math.cos(angle) * 0.85, Math.sin(angle) * 0.85, 0);
+    glyph.rotation.z = angle;
+    innerRing.add(glyph);
+    glyphs.push(glyph);
+  }
 
-  // Inner glow — large transparent sphere with additive blending
-  const glowGeo = new THREE.SphereGeometry(0.5, 32, 32);
+  // Red chevron markers on outer ring
+  const CHEVRON_COUNT = 9;
+  const chevrons = [];
+  const chevronMat = new THREE.MeshStandardMaterial({
+    color: 0xcc2200, emissive: 0xcc2200, emissiveIntensity: 0.3,
+    metalness: 0.5, roughness: 0.4,
+  });
+  const chevronMatActive = new THREE.MeshStandardMaterial({
+    color: 0xff3300, emissive: 0xff3300, emissiveIntensity: 2,
+    metalness: 0.5, roughness: 0.4,
+  });
+  for (let i = 0; i < CHEVRON_COUNT; i++) {
+    const angle = (i / CHEVRON_COUNT) * Math.PI * 2;
+    const chevGeo = new THREE.ConeGeometry(0.06, 0.12, 3);
+    const chev = new THREE.Mesh(chevGeo, chevronMat.clone());
+    chev.position.set(Math.cos(angle) * 1.0, Math.sin(angle) * 1.0, 0);
+    chev.rotation.z = angle - Math.PI / 2;
+    portalGroup.add(chev);
+    chevrons.push({ mesh: chev, angle, locked: false });
+  }
+
+  // Event horizon — blue glowing circle
+  const horizonGeo = new THREE.CircleGeometry(0.82, 64);
+  const horizonMat = new THREE.MeshBasicMaterial({
+    color: 0x00aaff, transparent: true, opacity: 0,
+    side: THREE.DoubleSide,
+  });
+  const eventHorizon = new THREE.Mesh(horizonGeo, horizonMat);
+  eventHorizon.position.z = -0.05;
+  portalGroup.add(eventHorizon);
+
+  // Horizon glow — larger translucent circle behind
+  const glowGeo = new THREE.CircleGeometry(1.1, 64);
   const glowMat = new THREE.MeshBasicMaterial({
-    color: 0x8b5cf6, transparent: true, opacity: 0,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide,
+    color: 0x0066cc, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    side: THREE.DoubleSide,
   });
-  const portalGlow = new THREE.Mesh(glowGeo, glowMat);
-  portalGroup.add(portalGlow);
+  const horizonGlow = new THREE.Mesh(glowGeo, glowMat);
+  horizonGlow.position.z = -0.1;
+  portalGroup.add(horizonGlow);
 
-  // Core — bright sphere
-  const coreGeo = new THREE.SphereGeometry(0.12, 32, 32);
-  const coreMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff, emissive: 0x8b5cf6,
-    emissiveIntensity: 2, transparent: true, opacity: 0,
-  });
-  const portalCore = new THREE.Mesh(coreGeo, coreMat);
-  portalGroup.add(portalCore);
-
-  // Spiral particles — orbit + expand outward
-  const PORTAL_PARTICLE_COUNT = 150;
+  // Spiral particles for energy effect
+  const PORTAL_PARTICLE_COUNT = 100;
   const ppPositions = new Float32Array(PORTAL_PARTICLE_COUNT * 3);
   const ppData = [];
   for (let i = 0; i < PORTAL_PARTICLE_COUNT; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const radius = 0.1 + Math.random() * 0.3;
-    ppPositions[i * 3]     = Math.cos(angle) * radius;
-    ppPositions[i * 3 + 1] = Math.sin(angle) * radius;
-    ppPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.2;
-    ppData.push({
-      angle, radius,
-      angularSpeed: 0.03 + Math.random() * 0.06,
-      radialSpeed: 0.008 + Math.random() * 0.015,
-      zDrift: (Math.random() - 0.5) * 0.003,
-    });
+    const r = 0.2 + Math.random() * 0.6;
+    ppPositions[i * 3]     = Math.cos(angle) * r;
+    ppPositions[i * 3 + 1] = Math.sin(angle) * r;
+    ppPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.1;
+    ppData.push({ angle, r, speed: 0.02 + Math.random() * 0.04 });
   }
   const ppGeo = new THREE.BufferGeometry();
   ppGeo.setAttribute('position', new THREE.BufferAttribute(ppPositions, 3));
   const ppMat = new THREE.PointsMaterial({
-    color: 0x00e6c8, size: 0.025, transparent: true, opacity: 0,
+    color: 0x66ccff, size: 0.02, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
   portalGroup.add(new THREE.Points(ppGeo, ppMat));
-
-  // Tapered light rays — custom geometry (wide at base, thin at tip)
-  const RAY_COUNT = 10;
-  const portalRays = [];
-  for (let i = 0; i < RAY_COUNT; i++) {
-    const angle = (i / RAY_COUNT) * Math.PI * 2;
-    const rayGeo = new THREE.BufferGeometry();
-    const rayLen = 1.5 + Math.random() * 1;
-    const verts = new Float32Array([
-      -0.06, 0, 0,   0.06, 0, 0,   0.01, rayLen, 0,
-      -0.06, 0, 0,   0.01, rayLen, 0,  -0.01, rayLen, 0,
-    ]);
-    rayGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-    const rayMat = new THREE.MeshBasicMaterial({
-      color: i % 2 === 0 ? 0x00e6c8 : 0x8b5cf6,
-      transparent: true, opacity: 0, side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const ray = new THREE.Mesh(rayGeo, rayMat);
-    ray.rotation.z = angle;
-    portalGroup.add(ray);
-    portalRays.push({ mesh: ray, mat: rayMat, baseAngle: angle });
-  }
 
   // Sound
   let portalAudioCtx = null;
@@ -275,7 +284,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     try {
       portalAudioCtx = portalAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const now = portalAudioCtx.currentTime;
-      const bufferSize = portalAudioCtx.sampleRate * 1.5;
+      const bufferSize = portalAudioCtx.sampleRate * 2;
       const buffer = portalAudioCtx.createBuffer(1, bufferSize, portalAudioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
@@ -283,30 +292,30 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       noise.buffer = buffer;
       const filter = portalAudioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(200, now);
-      filter.frequency.exponentialRampToValueAtTime(2000, now + 0.3);
-      filter.frequency.exponentialRampToValueAtTime(100, now + 1.2);
-      filter.Q.value = 2;
+      filter.frequency.setValueAtTime(100, now);
+      filter.frequency.exponentialRampToValueAtTime(800, now + 0.5);
+      filter.frequency.exponentialRampToValueAtTime(200, now + 1.8);
+      filter.Q.value = 3;
       const gain = portalAudioCtx.createGain();
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.15, now + 0.1);
-      gain.gain.linearRampToValueAtTime(0.08, now + 0.5);
-      gain.gain.linearRampToValueAtTime(0, now + 1.5);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.3);
+      gain.gain.linearRampToValueAtTime(0.06, now + 1);
+      gain.gain.linearRampToValueAtTime(0, now + 2);
       noise.connect(filter).connect(gain).connect(portalAudioCtx.destination);
       noise.start(now);
-      noise.stop(now + 1.5);
+      noise.stop(now + 2);
       const osc = portalAudioCtx.createOscillator();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(80, now);
-      osc.frequency.linearRampToValueAtTime(120, now + 0.5);
-      osc.frequency.linearRampToValueAtTime(60, now + 1.5);
+      osc.frequency.setValueAtTime(60, now);
+      osc.frequency.linearRampToValueAtTime(100, now + 0.8);
+      osc.frequency.linearRampToValueAtTime(40, now + 2);
       const oscGain = portalAudioCtx.createGain();
       oscGain.gain.setValueAtTime(0, now);
-      oscGain.gain.linearRampToValueAtTime(0.1, now + 0.2);
-      oscGain.gain.linearRampToValueAtTime(0, now + 1.5);
+      oscGain.gain.linearRampToValueAtTime(0.08, now + 0.3);
+      oscGain.gain.linearRampToValueAtTime(0, now + 2);
       osc.connect(oscGain).connect(portalAudioCtx.destination);
       osc.start(now);
-      osc.stop(now + 1.5);
+      osc.stop(now + 2);
     } catch {}
   }
 
@@ -408,64 +417,61 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
       // Ships shrink as they approach center
       if (progress > 0.5) {
-        const shrink = 1 - (progress - 0.5) * 2; // 1 → 0 from 50% to 100%
-        shipLeft.scale.setScalar(0.3 * Math.max(0.01, shrink));
-        shipRight.scale.setScalar(0.3 * Math.max(0.01, shrink));
+        const shrink = 1 - (progress - 0.5) * 2;
+        shipLeft.scale.setScalar(0.2 * Math.max(0.01, shrink));
+        shipRight.scale.setScalar(0.2 * Math.max(0.01, shrink));
       }
 
       // Portal appears at center as ships converge
       if (now > portalAppearTime) {
-        const portalProgress = Math.min((now - portalAppearTime) / 600, 1);
-        const pulse = 0.8 + Math.sin(now * 0.01) * 0.2;
+        const portalProgress = Math.min((now - portalAppearTime) / 800, 1);
         const t = (now - portalAppearTime) * 0.001;
 
         if (!portalSoundPlayed) { playPortalSound(); portalSoundPlayed = true; }
 
-        // Rings with vertex wobble
-        for (const ring of portalRings) {
-          ring.mat.opacity = Math.min(portalProgress * 2, 1) * pulse;
-          ring.mesh.rotation.z += ring.cfg.speed;
-          ring.mesh.scale.setScalar(0.5 + portalProgress * 1.5);
-          const pos = ring.geo.attributes.position.array;
-          for (let i = 0; i < pos.length; i += 3) {
-            const bx = ring.basePositions[i], by = ring.basePositions[i+1], bz = ring.basePositions[i+2];
-            const wobble = Math.sin(t * 3 + bx * 5 + by * 5) * ring.cfg.wobble;
-            pos[i]     = bx + (bx / (ring.cfg.radius || 1)) * wobble;
-            pos[i + 1] = by + (by / (ring.cfg.radius || 1)) * wobble;
-            pos[i + 2] = bz + wobble * 0.5;
+        // Chevron lock-in animation — light up one by one
+        const chevronsToLock = Math.floor(portalProgress * CHEVRON_COUNT);
+        for (let i = 0; i < CHEVRON_COUNT; i++) {
+          if (i < chevronsToLock && !chevrons[i].locked) {
+            chevrons[i].locked = true;
+            chevrons[i].mesh.material = chevronMatActive;
           }
-          ring.geo.attributes.position.needsUpdate = true;
+          // Pulse active chevrons
+          if (chevrons[i].locked) {
+            chevrons[i].mesh.material.emissiveIntensity = 1.5 + Math.sin(t * 5 + i) * 0.5;
+          }
         }
 
-        // Core + glow
-        coreMat.opacity = Math.min(portalProgress * 2, 1) * pulse;
-        portalCore.scale.setScalar(0.5 + portalProgress * 2);
-        glowMat.opacity = Math.min(portalProgress * 2, 1) * 0.15 * pulse;
-        portalGlow.scale.setScalar(0.8 + Math.sin(t * 2) * 0.2);
+        // Outer ring — slow rotation
+        outerRing.rotation.z += 0.003;
 
-        // Spiral particles
-        ppMat.opacity = Math.min(portalProgress * 2, 1) * 0.8;
+        // Inner ring — counter-rotate, faster
+        innerRing.rotation.z -= 0.008;
+
+        // Event horizon — fade in after chevrons lock
+        if (portalProgress > 0.4) {
+          const hProg = Math.min((portalProgress - 0.4) / 0.6, 1);
+          horizonMat.opacity = hProg * 0.9;
+          glowMat.opacity = hProg * 0.3;
+          // Ripple effect — subtle scale pulse
+          const ripple = 1 + Math.sin(t * 3) * 0.02;
+          eventHorizon.scale.setScalar(ripple);
+          horizonGlow.scale.setScalar(ripple * 1.1);
+        }
+
+        // Spiral particles on event horizon
+        ppMat.opacity = Math.min(portalProgress * 2, 1) * 0.6;
         const ppPos = ppGeo.attributes.position.array;
         for (let i = 0; i < PORTAL_PARTICLE_COUNT; i++) {
           const d = ppData[i];
-          d.angle += d.angularSpeed * portalProgress;
-          d.radius += d.radialSpeed * portalProgress;
+          d.angle += d.speed;
           const idx = i * 3;
-          ppPos[idx]     = Math.cos(d.angle) * d.radius;
-          ppPos[idx + 1] = Math.sin(d.angle) * d.radius;
-          ppPos[idx + 2] += d.zDrift;
+          ppPos[idx]     = Math.cos(d.angle) * d.r;
+          ppPos[idx + 1] = Math.sin(d.angle) * d.r;
         }
         ppGeo.attributes.position.needsUpdate = true;
 
-        // Light rays — pulse and sway
-        for (let i = 0; i < portalRays.length; i++) {
-          const ray = portalRays[i];
-          ray.mat.opacity = Math.min(portalProgress * 2, 1) * 0.35 *
-            (0.6 + Math.sin(t * 4 + i * 0.7) * 0.4);
-          ray.mesh.rotation.z = ray.baseAngle + Math.sin(t * 1.5 + i) * 0.1;
-        }
-
-        portalGroup.rotation.z += 0.02;
+        portalGroup.rotation.z += 0.005;
       }
     }
 
@@ -477,19 +483,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       trailMat.opacity = 0;
 
       // Portal fades out
-      if (portalRings[0].mat.opacity > 0) {
-        for (const ring of portalRings) {
-          ring.mat.opacity = Math.max(0, ring.mat.opacity - 0.015);
-          ring.mesh.rotation.z += ring.cfg.speed * 2;
+      if (horizonMat.opacity > 0) {
+        horizonMat.opacity = Math.max(0, horizonMat.opacity - 0.01);
+        glowMat.opacity = Math.max(0, glowMat.opacity - 0.005);
+        ppMat.opacity = Math.max(0, ppMat.opacity - 0.01);
+        for (const chev of chevrons) {
+          chev.mesh.material.emissiveIntensity = Math.max(0, chev.mesh.material.emissiveIntensity - 0.03);
         }
-        coreMat.opacity = Math.max(0, coreMat.opacity - 0.015);
-        glowMat.opacity = Math.max(0, glowMat.opacity - 0.01);
-        ppMat.opacity = Math.max(0, ppMat.opacity - 0.015);
-        for (const ray of portalRays) {
-          ray.mat.opacity = Math.max(0, ray.mat.opacity - 0.015);
-        }
-        portalGroup.rotation.z += 0.06;
-        if (coreMat.opacity <= 0) {
+        portalGroup.rotation.z += 0.02;
+        if (horizonMat.opacity <= 0) {
           portalGroup.visible = false;
         }
       }
