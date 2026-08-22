@@ -3,12 +3,12 @@
    ============================================ */
 
 :root {
-  --bg: #080b12;
-  --bg-card: rgba(12, 17, 30, 0.7);
-  --border: rgba(0, 242, 255, 0.15);
-  --cyan: #00f2ff;
-  --magenta: #ff00e5;
-  --green: #00ff88;
+  --bg: #060a13;
+  --bg-card: rgba(10, 15, 28, 0.75);
+  --border: rgba(0, 230, 200, 0.12);
+  --cyan: #00e6c8;
+  --magenta: #c77dff;
+  --green: #00e676;
   --text: #c8d6e5;
   --text-dim: #5a6a7a;
   --font-display: 'Orbitron', sans-serif;

@@ -101,7 +101,7 @@
       // Draw particle
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0, 242, 255, 0.6)';
+      ctx.fillStyle = 'rgba(0, 230, 200, 0.6)';
       ctx.fill();
 
       // Draw connections
@@ -114,7 +114,7 @@
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(0, 242, 255, ${0.15 * (1 - dist / MAX_DIST)})`;
+          ctx.strokeStyle = `rgba(0, 230, 200, ${0.15 * (1 - dist / MAX_DIST)})`;
           ctx.lineWidth = 0.5;
           ctx.stroke();
         }
