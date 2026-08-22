@@ -144,12 +144,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const trailPoints = new THREE.Points(trailGeo, trailMat);
   scene.add(trailPoints);
 
-  // Warship (GLTF model with bloom, boot sequence only)
-  const shipGroup = new THREE.Group();
-  shipGroup.position.set(0, -0.5, 2.5);
-  shipGroup.scale.set(0.3, 0.3, 0.3);
-  scene.add(shipGroup);
-
+  // Two ships: primitives (left) and GLTF (right), converge to center
   const shipMaterial = new THREE.MeshStandardMaterial({
     color: 0x00e6c8,
     emissive: 0x00e6c8,
@@ -159,15 +154,42 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     opacity: 0.85,
   });
 
+  // Left ship — wireframe primitives
+  const shipLeft = new THREE.Group();
+  shipLeft.position.set(-3, -0.5, 2.5);
+  const hullL = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
+  hullL.rotation.x = -Math.PI / 2;
+  const wingL = new THREE.BoxGeometry(1.7, 0.04, 0.5);
+  shipLeft.add(hullL);
+  shipLeft.add(Object.assign(new THREE.Mesh(wingL, shipMaterial), { position: new THREE.Vector3(-0.75, 0, 0.15) }));
+  shipLeft.add(Object.assign(new THREE.Mesh(wingL, shipMaterial), { position: new THREE.Vector3(0.75, 0, 0.15) }));
+  scene.add(shipLeft);
+
+  // Right ship — GLTF model
+  const shipRight = new THREE.Group();
+  shipRight.position.set(3, -0.5, 2.5);
+  shipRight.scale.set(0.3, 0.3, 0.3);
+  scene.add(shipRight);
   new GLTFLoader().load('ship.glb', (gltf) => {
-    shipGroup.clear();
     gltf.scene.traverse((child) => {
-      if (child.isMesh) {
-        child.material = shipMaterial;
-      }
+      if (child.isMesh) child.material = shipMaterial;
     });
-    shipGroup.add(gltf.scene);
+    shipRight.add(gltf.scene);
   });
+
+  // Portal — torus ring at center, appears when ships meet
+  const portalGeo = new THREE.TorusGeometry(0.8, 0.05, 16, 64);
+  const portalMat = new THREE.MeshStandardMaterial({
+    color: 0x8800ff,
+    emissive: 0x8800ff,
+    emissiveIntensity: 3,
+    transparent: true,
+    opacity: 0,
+  });
+  const portal = new THREE.Mesh(portalGeo, portalMat);
+  portal.position.set(0, -0.5, 2.5);
+  portal.rotation.x = Math.PI / 2;
+  scene.add(portal);
 
   let mouseNX = 0;
   let mouseNY = 0;
@@ -179,11 +201,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const WARP_EXIT_DURATION = 1500;
   const SHIP_FADE_DURATION = 1500;
   let cameraShakeUntil = 0;
+  let portalAppearTime = 0;
 
   function triggerWarpExit() {
     warpExitStart = performance.now();
     shipFadeStart = performance.now();
     cameraShakeUntil = performance.now() + 300;
+    portalAppearTime = performance.now() + WARP_EXIT_DURATION * 0.6;
   }
 
   function resizeParticles() {
@@ -235,23 +259,46 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         warpActive = false;
       }
 
-      // Engine trail: visible during warp, streaks backward
+      // Engine trail: follows right ship position
       trailMat.opacity = 0.6 * (1 - eased);
       const tPos = trailGeo.attributes.position.array;
       for (let i = 0; i < TRAIL_COUNT; i++) {
         const idx = i * 3;
         tPos[idx + 2] += warpSpeed * 1.5;
         if (tPos[idx + 2] > 6) {
-          tPos[idx]     = (Math.random() - 0.5) * 0.3;
+          tPos[idx]     = shipRight.position.x + (Math.random() - 0.5) * 0.3;
           tPos[idx + 1] = -0.5 + (Math.random() - 0.5) * 0.2;
-          tPos[idx + 2] = 2.5 + Math.random() * 0.5;
+          tPos[idx + 2] = shipRight.position.z + Math.random() * 0.5;
         }
       }
       trailGeo.attributes.position.needsUpdate = true;
 
+      // Ships converge toward center
+      const converge = Math.min(progress * 1.5, 1); // faster than warp deceleration
+      shipLeft.position.x = -3 + 3 * converge;
+      shipRight.position.x = 3 - 3 * converge;
+
       // Ship wobble fades out with the warp
-      shipGroup.rotation.z = Math.sin(now * 0.002) * 0.05 * (1 - eased);
-      shipGroup.position.y = -0.5 + Math.sin(now * 0.0015) * 0.05 * (1 - eased);
+      const wobble = 0.05 * (1 - eased);
+      shipLeft.rotation.z = Math.sin(now * 0.002) * wobble;
+      shipRight.rotation.z = -Math.sin(now * 0.002) * wobble;
+      shipLeft.position.y = -0.5 + Math.sin(now * 0.0015) * wobble;
+      shipRight.position.y = -0.5 + Math.sin(now * 0.0015) * wobble;
+
+      // Ships shrink as they approach center
+      if (progress > 0.5) {
+        const shrink = 1 - (progress - 0.5) * 2; // 1 → 0 from 50% to 100%
+        shipLeft.scale.setScalar(0.3 * Math.max(0.01, shrink));
+        shipRight.scale.setScalar(0.3 * Math.max(0.01, shrink));
+      }
+
+      // Portal appears at center as ships converge
+      if (now > portalAppearTime) {
+        const portalProgress = Math.min((now - portalAppearTime) / 600, 1);
+        portalMat.opacity = portalProgress * 2;
+        portal.rotation.z += 0.05;
+        portal.scale.setScalar(0.5 + portalProgress * 1.5);
+      }
     }
 
     if (!warpActive) {
@@ -260,6 +307,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         layer.points.rotation.x += 0.0002 * layer.cfg.speed;
       }
       trailMat.opacity = 0;
+
+      // Portal fades out
+      if (portalMat.opacity > 0) {
+        portalMat.opacity -= 0.02;
+        portal.rotation.z += 0.08;
+        if (portalMat.opacity <= 0) {
+          portal.visible = false;
+        }
+      }
     }
 
     if (shipFadeStart) {
@@ -268,7 +324,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       shipMaterial.opacity = 0.85 * fade;
       shipMaterial.emissiveIntensity = 1.5 * fade;
       if (elapsed > SHIP_FADE_DURATION) {
-        shipGroup.visible = false;
+        shipLeft.visible = false;
+        shipRight.visible = false;
         shipFadeStart = 0;
       }
     }
