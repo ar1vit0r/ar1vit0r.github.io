@@ -39,58 +39,6 @@ body {
   transition: background-color 0.8s ease;
 }
 
-body.day-mode {
-  background: #e8edf2;
-  color: #1a1a2e;
-}
-
-body.day-mode .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-
-body.day-mode .section-title {
-  color: #0a0a1a;
-}
-
-body.day-mode .section-title::after {
-  background: linear-gradient(90deg, #0a0a1a, #c77dff);
-}
-
-body.day-mode .hero-tag,
-body.day-mode .stat-label,
-body.day-mode .project-desc,
-body.day-mode .contact-text,
-body.day-mode .timeline-place,
-body.day-mode .nav-link {
-  color: #5a6a7a;
-}
-
-body.day-mode .hero-role {
-  color: #3a4a5a;
-}
-
-body.day-mode .tag {
-  border-color: rgba(0, 0, 0, 0.1);
-  color: #5a6a7a;
-}
-
-body.day-mode .footer-text {
-  color: #5a6a7a;
-}
-
-body.day-mode .nav.scrolled {
-  background: rgba(232, 237, 242, 0.9);
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  overflow-x: hidden;
-  cursor: none;
-}
-
 /* Animated gradient background */
 body::before {
   content: '';
