@@ -26,6 +26,7 @@ import * as THREE from 'three';
   function finishBoot() {
     if (booted) return;
     booted = true;
+    triggerWarpExit();
     boot.classList.add('fade-out');
     setTimeout(() => {
       boot.style.display = 'none';
@@ -81,8 +82,10 @@ import * as THREE from 'three';
 
   const PARTICLE_COUNT = 900;
   const positions = new Float32Array(PARTICLE_COUNT * 3);
-  for (let i = 0; i < positions.length; i++) {
-    positions[i] = (Math.random() - 0.5) * 24;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 24;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 24;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 48;
   }
   const particleGeometry = new THREE.BufferGeometry();
   particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -96,8 +99,34 @@ import * as THREE from 'three';
   const particlePoints = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particlePoints);
 
+  // Warship silhouette (wireframe primitives, boot sequence only) — start simple,
+  // ponytail: swap for a real low-poly model + bloom later if it needs to look nicer.
+  const shipMaterial = new THREE.MeshBasicMaterial({ color: 0x00e6c8, wireframe: true, transparent: true, opacity: 0.85 });
+  const shipGroup = new THREE.Group();
+  const shipHull = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.7, 6), shipMaterial);
+  shipHull.rotation.x = -Math.PI / 2;
+  const wingGeometry = new THREE.BoxGeometry(1.7, 0.04, 0.5);
+  const shipWingLeft = new THREE.Mesh(wingGeometry, shipMaterial);
+  shipWingLeft.position.set(-0.75, 0, 0.15);
+  const shipWingRight = new THREE.Mesh(wingGeometry, shipMaterial);
+  shipWingRight.position.set(0.75, 0, 0.15);
+  shipGroup.add(shipHull, shipWingLeft, shipWingRight);
+  shipGroup.position.set(0, -0.5, 2.5);
+  scene.add(shipGroup);
+
   let mouseNX = 0;
   let mouseNY = 0;
+  let warpActive = true;
+  let warpBurstUntil = 0;
+  let shipFadeStart = 0;
+  const WARP_SPEED = 0.35;
+  const WARP_FAR_Z = -40;
+
+  function triggerWarpExit() {
+    warpBurstUntil = performance.now() + 350;
+    shipFadeStart = performance.now();
+    setTimeout(() => { warpActive = false; }, 350);
+  }
 
   function resizeParticles() {
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -117,8 +146,35 @@ import * as THREE from 'three';
   });
 
   function animateParticles() {
-    particlePoints.rotation.y += 0.0006;
-    particlePoints.rotation.x += 0.0002;
+    if (warpActive) {
+      const speed = performance.now() < warpBurstUntil ? WARP_SPEED * 4 : WARP_SPEED;
+      const pos = particleGeometry.attributes.position.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const idx = i * 3;
+        pos[idx + 2] += speed;
+        if (pos[idx + 2] > camera.position.z) {
+          pos[idx] = (Math.random() - 0.5) * 24;
+          pos[idx + 1] = (Math.random() - 0.5) * 24;
+          pos[idx + 2] = WARP_FAR_Z;
+        }
+      }
+      particleGeometry.attributes.position.needsUpdate = true;
+      shipGroup.rotation.z = Math.sin(performance.now() * 0.002) * 0.05;
+      shipGroup.position.y = -0.5 + Math.sin(performance.now() * 0.0015) * 0.05;
+    } else {
+      particlePoints.rotation.y += 0.0006;
+      particlePoints.rotation.x += 0.0002;
+    }
+
+    if (shipFadeStart) {
+      const elapsed = performance.now() - shipFadeStart;
+      shipMaterial.opacity = Math.max(0, 0.85 - (elapsed / 400) * 0.85);
+      if (elapsed > 400) {
+        shipGroup.visible = false;
+        shipFadeStart = 0;
+      }
+    }
+
     camera.position.x += (mouseNX * 1.5 - camera.position.x) * 0.02;
     camera.position.y += (-mouseNY * 1.5 - camera.position.y) * 0.02;
     camera.lookAt(scene.position);
