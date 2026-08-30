@@ -698,7 +698,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_langfuse: 'Open source LLM engineering platform — observability, evals, prompt management. Contributed to the ecosystem.',
       project_cuda: 'Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.',
       project_hypsim: '16-bit CPU simulator with 3-pass assembler, macro processor, multi-file linker, and loader. Rust rewrite of SSCH. 68 tests.',
-      project_wms: 'LangGraph warehouse agent with tool-calling, 15-question evaluation framework, prompt injection defense, and audit trail. 24 tests.',
       testimonials_title: '// TESTIMONIALS', blog_title: '// BLOG',
     },
     pt: {
@@ -718,7 +717,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       project_langfuse: 'Plataforma open source de engenharia LLM — observabilidade, evals, gestão de prompts. Contribuí para o ecossistema.',
       project_cuda: 'Benchmark Pathfinder em CUDA via Gpotion DSL (sintaxe Elixir). Computação paralela acelerada por GPU.',
       project_hypsim: 'Simulador de CPU 16-bit com montador de 3 passagens, processador de macros, linker multi-arquivo e loader. Reescrita em Rust do SSCH. 68 testes.',
-      project_wms: 'Agente de warehouse com LangGraph, tool-calling, framework de avaliação com 15 perguntas, defesa contra prompt injection e trilha de auditoria. 24 testes.',
       testimonials_title: '// DEPOIMENTOS', blog_title: '// BLOG',
     }
   };
