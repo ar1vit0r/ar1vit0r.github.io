@@ -20,4 +20,4 @@ No automated tests. After edits, open in browser or serve with `npx serve .` to 
 
 ## Commit convention
 
-`type(portfolio): summary` (e.g. `feat(portfolio):`, `fix(portfolio):`).
+`type: summary` (e.g. `feat:`, `fix:`).
