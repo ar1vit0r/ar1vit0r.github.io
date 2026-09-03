@@ -83,5 +83,4 @@ repo. Success/error UI is just class toggles on `#form-success` / `#form-error`.
 
 ## Conventions from git history
 
-Commit subjects follow `type(portfolio): summary` (`feat(portfolio):`, `fix(portfolio):`), matches
-this user's global convention with `portfolio` as the fixed scope for this repo.
+Commit subjects follow `type: summary` (`feat:`, `fix:`), matching this user's global convention. No scope prefix — this repo is small enough that scope is implicit.
