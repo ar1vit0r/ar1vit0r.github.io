@@ -64,25 +64,7 @@ function animateCounter(el, target, suffix = '') {
 }
 
 export function initEffects() {
-  // Text reveal on scroll
-  document.querySelectorAll('[data-reveal]').forEach((el) => {
-    const text = el.textContent;
-    const words = text.split(/\s+/);
-    el.innerHTML = words.map((word, i) =>
-      `<span class="reveal-word" style="transition-delay: ${i * 0.05}s">${word}</span>`
-    ).join(' ');
-    el.classList.add('reveal-text');
-  });
-
-  const revealTextObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add('visible');
-    });
-  }, { threshold: 0.2 });
-
-  document.querySelectorAll('.reveal-text').forEach((el) => {
-    revealTextObserver.observe(el);
-  });
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Number counter
   const counterObserver = new IntersectionObserver((entries) => {
@@ -98,6 +80,8 @@ export function initEffects() {
   document.querySelectorAll('.stat-number').forEach((el) => {
     counterObserver.observe(el);
   });
+
+  if (prefersReducedMotion) return;
 
   // Scramble section titles on scroll
   const scrambleObserver = new IntersectionObserver((entries) => {
@@ -146,14 +130,6 @@ export function initEffects() {
     });
     card.addEventListener('mouseenter', () => {
       card.style.transition = 'none';
-    });
-  });
-
-  // Smooth parallax on section titles
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY;
-    document.querySelectorAll('.section-title').forEach((el) => {
-      el.style.transform = `translateY(${scrolled * 0.05}px)`;
     });
   });
 

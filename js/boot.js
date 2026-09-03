@@ -11,6 +11,10 @@ let booted = false;
 function startTyping() {
   const el = document.querySelector('.hero-role');
   const text = el.textContent;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.innerHTML = text;
+    return;
+  }
   el.innerHTML = '<span class="typed-text"></span>';
   const span = el.querySelector('.typed-text');
   let i = 0;
@@ -26,19 +30,6 @@ function startTyping() {
   }
 
   setTimeout(type, 600);
-}
-
-function initScrollReveal() {
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add('visible');
-      });
-    },
-    { threshold: 0.1 }
-  );
-  reveals.forEach((el) => observer.observe(el));
 }
 
 function finishBoot() {
@@ -57,7 +48,6 @@ function finishBoot() {
       startTyping();
       document.querySelector('.hero').focus({ preventScroll: true });
     }, 150);
-    initScrollReveal();
   }, 400);
 }
 
