@@ -100,11 +100,6 @@ a { color: inherit; text-decoration: none; }
   pointer-events: auto;
 }
 
-#main {
-  position: relative;
-  z-index: 2;
-}
-
 .cyan { color: var(--cyan); }
 .magenta { color: var(--magenta); }
 .green { color: var(--green); }
@@ -182,7 +177,7 @@ a { color: inherit; text-decoration: none; }
 #particles {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -594,7 +589,6 @@ a { color: inherit; text-decoration: none; }
   padding: 100px 0;
   position: relative;
   z-index: 2;
-  background: var(--bg);
 }
 
 .section::after {
@@ -1183,7 +1177,6 @@ textarea.form-input {
   z-index: 2;
   padding: 40px 0;
   border-top: 1px solid var(--border);
-  background: var(--bg);
   opacity: 0;
   transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
@@ -1217,7 +1210,6 @@ textarea.form-input {
   border-bottom: 1px solid var(--border);
   position: relative;
   z-index: 2;
-  background: var(--bg);
 }
 
 .marquee {
