@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,8 +11,9 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('custom-cursor');</script>
   <script defer data-goatcounter="https://ar1v1t0r.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
   <link rel="preload" href="ship.glb" as="fetch" type="model/gltf-binary" crossorigin>
@@ -80,7 +81,8 @@
     <section id="hero" class="section hero" tabindex="-1">
       <div class="hero-content">
         <p class="hero-tag" data-i18n="hero_tag">&lt;ai-ml-engineer/&gt;</p>
-        <p class="hero-role" data-reveal><span data-i18n="hero_name">Ari Vítor Lazzarotto</span> — <span data-i18n="hero_role">Helping to make <span class="cyan">sci-fi</span> <span class="magenta">real</span></span>.</p>
+        <h1 class="hero-name"><span data-i18n="hero_name">Ari Vítor Lazzarotto</span></h1>
+        <p class="hero-role"><span data-i18n="hero_role">Helping to make sci-fi real</span>.</p>
         <div class="hero-status">
           <span class="status-dot"></span>
           <span class="status-text" data-i18n="hero_status">System online — Open to work</span>
@@ -101,10 +103,10 @@
     <div class="marquee-section">
       <div class="marquee">
         <div class="marquee-content">
-          Python <span>✦</span> C/C++ <span>✦</span> Haskell <span>✦</span> Ruby <span>✦</span> SQL <span>✦</span> GraphQL <span>✦</span> LangGraph <span>✦</span> FastAPI <span>✦</span> Rails <span>✦</span> PyTorch <span>✦</span> Docker <span>✦</span> CUDA <span>✦</span> MLflow <span>✦</span> PostgreSQL <span>✦</span> Git <span>✦</span> Linux <span>✦</span> Neovim <span>✦</span>
+          Python <span>/</span> C/C++ <span>/</span> Haskell <span>/</span> Ruby <span>/</span> SQL <span>/</span> GraphQL <span>/</span> LangGraph <span>/</span> FastAPI <span>/</span> Rails <span>/</span> PyTorch <span>/</span> Docker <span>/</span> CUDA <span>/</span> MLflow <span>/</span> PostgreSQL <span>/</span> Git <span>/</span> Linux <span>/</span> Neovim <span>/</span>
         </div>
         <div class="marquee-content">
-          Python <span>✦</span> C/C++ <span>✦</span> Haskell <span>✦</span> Ruby <span>✦</span> SQL <span>✦</span> GraphQL <span>✦</span> LangGraph <span>✦</span> FastAPI <span>✦</span> Rails <span>✦</span> PyTorch <span>✦</span> Docker <span>✦</span> CUDA <span>✦</span> MLflow <span>✦</span> PostgreSQL <span>✦</span> Git <span>✦</span> Linux <span>✦</span> Neovim <span>✦</span>
+          Python <span>/</span> C/C++ <span>/</span> Haskell <span>/</span> Ruby <span>/</span> SQL <span>/</span> GraphQL <span>/</span> LangGraph <span>/</span> FastAPI <span>/</span> Rails <span>/</span> PyTorch <span>/</span> Docker <span>/</span> CUDA <span>/</span> MLflow <span>/</span> PostgreSQL <span>/</span> Git <span>/</span> Linux <span>/</span> Neovim <span>/</span>
         </div>
       </div>
     </div>
@@ -112,17 +114,17 @@
     <!-- About -->
     <section id="about" class="section">
       <div class="container">
-        <h2 class="section-title reveal" data-i18n="about_title">// ABOUT</h2>
+        <h2 class="section-title" data-i18n="about_title">About</h2>
         <div class="about-grid">
-          <div class="glass-card reveal">
+          <div class="glass-card">
             <div class="card-header">
               <span class="card-icon">&#9672;</span>
               <span class="card-label">PROFILE.SYS</span>
             </div>
-            <p data-i18n="about_p1" data-reveal>AI/ML Engineer with hands-on experience building <span class="cyan">production-grade LLM applications</span> and CI/CD-integrated ML pipelines. Skilled in prompt engineering, security hardening for AI agents, and MLOps.</p>
-            <p data-i18n="about_p2" data-reveal>M.Sc. in Computer Science at UFPel. Currently building local-first AI agents and researching multimodal vision-language models.</p>
+            <p data-i18n="about_p1">AI/ML Engineer with hands-on experience building <span class="cyan">production-grade LLM applications</span> and CI/CD-integrated ML pipelines. Skilled in prompt engineering, security hardening for AI agents, and MLOps.</p>
+            <p data-i18n="about_p2">M.Sc. in Computer Science at UFPel. Currently building local-first AI agents and researching multimodal vision-language models.</p>
           </div>
-          <div class="about-stats reveal">
+          <div class="about-stats">
             <div class="stat-card glass-card">
               <span class="stat-number cyan">5+</span>
               <span class="stat-label">Years Coding</span>
@@ -130,10 +132,6 @@
             <div class="stat-card glass-card">
               <span class="stat-number magenta">20+</span>
               <span class="stat-label">Projects</span>
-            </div>
-            <div class="stat-card glass-card">
-              <span class="stat-number green">∞</span>
-              <span class="stat-label">Curiosity</span>
             </div>
           </div>
         </div>
@@ -143,9 +141,9 @@
     <!-- Skills -->
     <section id="skills" class="section">
       <div class="container">
-        <h2 class="section-title reveal">// SKILLS</h2>
+        <h2 class="section-title" data-i18n="skills_title">Skills</h2>
         <div class="skills-grid">
-          <div class="skill-node glass-card reveal" data-skill="Languages">
+          <div class="skill-node glass-card" data-skill="Languages">
             <div class="skill-icon">&#60;/&#62;</div>
             <h3>Languages</h3>
             <div class="skill-tags">
@@ -156,7 +154,7 @@
               <span class="tag">GraphQL</span>
             </div>
           </div>
-          <div class="skill-node glass-card reveal" data-skill="AI/ML">
+          <div class="skill-node glass-card" data-skill="AI/ML">
             <div class="skill-icon">&#9881;</div>
             <h3>AI / ML</h3>
             <div class="skill-tags">
@@ -167,7 +165,7 @@
               <span class="tag">Prompt Eng.</span>
             </div>
           </div>
-          <div class="skill-node glass-card reveal" data-skill="MLOps">
+          <div class="skill-node glass-card" data-skill="MLOps">
             <div class="skill-icon">&#9729;</div>
             <h3>MLOps & Cloud</h3>
             <div class="skill-tags">
@@ -178,7 +176,7 @@
               <span class="tag">CI/CD</span>
             </div>
           </div>
-          <div class="skill-node glass-card reveal" data-skill="Backend">
+          <div class="skill-node glass-card" data-skill="Backend">
             <div class="skill-icon">&#9881;</div>
             <h3>Backend & Security</h3>
             <div class="skill-tags">
@@ -197,17 +195,17 @@
     <!-- Projects -->
     <section id="projects" class="section">
       <div class="container">
-        <h2 class="section-title reveal" data-i18n="projects_title">// PROJECTS</h2>
-        <div class="project-filters reveal" role="group" aria-label="Project filters">
+        <h2 class="section-title" data-i18n="projects_title">Projects</h2>
+        <div class="project-filters" role="group" aria-label="Project filters">
           <button class="filter-btn active" data-filter="all" data-i18n="filter_all">All</button>
           <button class="filter-btn" data-filter="ai">AI/ML</button>
           <button class="filter-btn" data-filter="systems">Systems</button>
           <button class="filter-btn" data-filter="web">Web</button>
           <button class="filter-btn" data-filter="oss">Open Source</button>
         </div>
-        <div class="projects-grid">
+        <div class="projects-featured">
 
-          <a href="https://github.com/open-jarvis/OpenJarvis" target="_blank" class="project-card glass-card reveal" data-category="ai oss">
+          <a href="https://github.com/open-jarvis/OpenJarvis" target="_blank" class="project-card glass-card project-featured" data-category="ai oss">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -224,7 +222,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/ar1vit0r/multimodal_video_annotation" target="_blank" class="project-card glass-card reveal" data-category="ai">
+          <a href="https://github.com/ar1vit0r/multimodal_video_annotation" target="_blank" class="project-card glass-card project-featured" data-category="ai">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -240,25 +238,7 @@
             </div>
           </a>
 
-
-
-          <a href="https://github.com/ar1vit0r/pathfinder_gpotion" target="_blank" class="project-card glass-card reveal" data-category="systems">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title cyan">CUDA Pathfinder</h3>
-            <p class="project-desc" data-i18n="project_cuda">Pathfinder benchmark in CUDA via Gpotion DSL (Elixir syntax). GPU-accelerated parallel computation.</p>
-            <div class="project-tags">
-              <span class="tag">CUDA</span>
-              <span class="tag">Elixir</span>
-              <span class="tag">GPU</span>
-            </div>
-          </a>
-
-          <a href="https://github.com/ar1vit0r/hyp-computer-sim" target="_blank" class="project-card glass-card reveal" data-category="systems">
+          <a href="https://github.com/ar1vit0r/hyp-computer-sim" target="_blank" class="project-card glass-card project-featured" data-category="systems">
             <div class="project-header">
               <span class="project-folder">&#128193;</span>
               <div class="project-links">
@@ -275,91 +255,39 @@
             </div>
           </a>
 
+        </div>
 
+        <h3 class="projects-more-title">More projects</h3>
+        <div class="projects-compact">
 
-          <a href="https://rails-job-board-zss5.onrender.com" target="_blank" class="project-card glass-card reveal" data-category="web">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                  <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title magenta">Rails Job Board</h3>
-            <p class="project-desc">Full-stack job board with Devise auth, search/filter, admin CRUD, Pagy pagination, Tailwind CSS. 28 RSpec tests, GitHub Actions CI, deployed on Render.</p>
-            <div class="project-tags">
-              <span class="tag">Ruby</span>
-              <span class="tag">Rails</span>
-              <span class="tag">Tailwind</span>
-              <span class="tag">RSpec</span>
-            </div>
+          <a href="https://github.com/ar1vit0r/pathfinder_gpotion" target="_blank" class="project-card project-compact" data-category="systems">
+            <span class="project-compact-title">CUDA Pathfinder</span>
+            <span class="project-compact-tags"><span class="tag">CUDA</span> <span class="tag">Elixir</span> <span class="tag">GPU</span></span>
           </a>
 
-          <a href="https://rails-marketplace-etdm.onrender.com" target="_blank" class="project-card glass-card reveal" data-category="web">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                  <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title green">Rails Marketplace</h3>
-            <p class="project-desc">E-commerce marketplace with shopping cart, order system, category filtering, admin dashboard. Devise auth, Pagy pagination, Tailwind CSS, RSpec tests, deployed on Render.</p>
-            <div class="project-tags">
-              <span class="tag">Ruby</span>
-              <span class="tag">Rails</span>
-              <span class="tag">E-commerce</span>
-              <span class="tag">Tailwind</span>
-            </div>
+          <a href="https://rails-job-board-zss5.onrender.com" target="_blank" class="project-card project-compact" data-category="web">
+            <span class="project-compact-title">Rails Job Board</span>
+            <span class="project-compact-tags"><span class="tag">Ruby</span> <span class="tag">Rails</span> <span class="tag">Tailwind</span></span>
           </a>
 
-          <a href="https://rails-pm.onrender.com" target="_blank" class="project-card glass-card reveal" data-category="web">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                  <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title cyan">Rails Project Manager</h3>
-            <p class="project-desc">Team collaboration tool with projects, tasks, real-time comments via Hotwire/Turbo. Multi-role permissions, Devise auth, Tailwind CSS, RSpec tests, deployed on Render.</p>
-            <div class="project-tags">
-              <span class="tag">Ruby</span>
-              <span class="tag">Rails</span>
-              <span class="tag">Hotwire</span>
-              <span class="tag">Tailwind</span>
-            </div>
+          <a href="https://rails-marketplace-etdm.onrender.com" target="_blank" class="project-card project-compact" data-category="web">
+            <span class="project-compact-title">Rails Marketplace</span>
+            <span class="project-compact-tags"><span class="tag">Ruby</span> <span class="tag">Rails</span> <span class="tag">E-commerce</span></span>
           </a>
 
-          <a href="https://rails-api-zm3n.onrender.com/api-docs" target="_blank" class="project-card glass-card reveal" data-category="web">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                  <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title magenta">Rails API</h3>
-            <p class="project-desc">RESTful API-only Rails app with JWT auth, rate limiting (Rack::Attack), Swagger documentation. Task management endpoints with filtering. RSpec tests, deployed on Render.</p>
-            <div class="project-tags">
-              <span class="tag">Ruby</span>
-              <span class="tag">Rails</span>
-              <span class="tag">JWT</span>
-              <span class="tag">Swagger</span>
-            </div>
+          <a href="https://rails-pm.onrender.com" target="_blank" class="project-card project-compact" data-category="web">
+            <span class="project-compact-title">Rails Project Manager</span>
+            <span class="project-compact-tags"><span class="tag">Ruby</span> <span class="tag">Rails</span> <span class="tag">Hotwire</span></span>
           </a>
 
-          <a href="https://rails-ai.onrender.com" target="_blank" class="project-card glass-card reveal" data-category="ai web">
-            <div class="project-header">
-              <span class="project-folder">&#128193;</span>
-              <div class="project-links">
-                  <span class="project-github">&#11088;</span>
-              </div>
-            </div>
-            <h3 class="project-title green">Rails AI Writer</h3>
-            <p class="project-desc">AI writing assistant powered by OpenAI GPT-4o-mini. Conversations with history, mock mode for demo, Devise auth, Tailwind CSS, deployed on Render.</p>
-            <div class="project-tags">
-              <span class="tag">Ruby</span>
-              <span class="tag">Rails</span>
-              <span class="tag">OpenAI</span>
-              <span class="tag">AI</span>
-            </div>
+          <a href="https://rails-api-zm3n.onrender.com/api-docs" target="_blank" class="project-card project-compact" data-category="web">
+            <span class="project-compact-title">Rails API</span>
+            <span class="project-compact-tags"><span class="tag">Ruby</span> <span class="tag">Rails</span> <span class="tag">JWT</span></span>
+          </a>
+
+          <a href="https://rails-ai.onrender.com" target="_blank" class="project-card project-compact" data-category="ai web">
+            <span class="project-compact-title">Rails AI Writer</span>
+            <span class="project-compact-tags"><span class="tag">Ruby</span> <span class="tag">Rails</span> <span class="tag">OpenAI</span></span>
           </a>
 
         </div>
@@ -369,9 +297,9 @@
     <!-- Education -->
     <section id="education" class="section">
       <div class="container">
-        <h2 class="section-title reveal">// EDUCATION</h2>
+        <h2 class="section-title" data-i18n="education_title">Education</h2>
         <div class="timeline">
-          <div class="timeline-item glass-card reveal">
+          <div class="timeline-item glass-card">
             <div class="timeline-dot cyan"></div>
             <div class="timeline-content">
               <h3>M.Sc. in Computer Science</h3>
@@ -379,7 +307,7 @@
               <p class="timeline-date">2024 — Present</p>
             </div>
           </div>
-          <div class="timeline-item glass-card reveal">
+          <div class="timeline-item glass-card">
             <div class="timeline-dot magenta"></div>
             <div class="timeline-content">
               <h3>B.Sc. in Computer Science</h3>
@@ -387,7 +315,7 @@
               <p class="timeline-date">2017 — 2023</p>
             </div>
           </div>
-          <div class="timeline-item glass-card reveal">
+          <div class="timeline-item glass-card">
             <div class="timeline-dot green"></div>
             <div class="timeline-content">
               <h3>Technical Diploma in Electronics</h3>
@@ -396,9 +324,9 @@
             </div>
           </div>
         </div>
-        <h3 class="section-subtitle reveal">// CERTIFICATIONS</h3>
+        <h3 class="section-subtitle">Certifications</h3>
         <div class="cert-grid">
-          <div class="glass-card cert-card reveal">
+          <div class="glass-card cert-card">
             <div class="cert-icon">&#127942;</div>
             <div>
               <h3>LangGraph Foundation: Introduction to LangGraph - Python</h3>
@@ -413,8 +341,8 @@
     <!-- Contact -->
     <section id="contact" class="section">
       <div class="container">
-        <h2 class="section-title reveal" data-i18n="contact_title">// CONTACT</h2>
-        <div class="contact-grid reveal">
+        <h2 class="section-title" data-i18n="contact_title">Contact</h2>
+        <div class="contact-grid">
           <div class="contact-info">
             <p class="contact-text" data-i18n="contact_text">Want to collaborate, discuss AI, or just say hello?</p>
             <div class="contact-links">

@@ -76,7 +76,7 @@ scene.add(trailPoints);
 
 // Ships
 const shipMaterial = new THREE.MeshStandardMaterial({
-  color: 0x00e6c8, emissive: 0x00e6c8, emissiveIntensity: 1.5,
+  color: 0x2dd4a8, emissive: 0x2dd4a8, emissiveIntensity: 1.5,
   wireframe: true, transparent: true, opacity: 0.85,
 });
 
@@ -244,6 +244,17 @@ let portalAppearTime = 0;
 let portalSoundPlayed = false;
 
 export function triggerWarpExit() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    warpActive = false;
+    shipLeft.visible = false;
+    shipRight.visible = false;
+    portalGroup.visible = false;
+    trailMat.opacity = 0;
+    horizonMat.opacity = 0;
+    glowMat.opacity = 0;
+    ppMat.opacity = 0;
+    return;
+  }
   warpExitStart = performance.now();
   shipFadeStart = performance.now();
   cameraShakeUntil = performance.now() + 300;
@@ -369,9 +380,11 @@ function animate() {
   }
 
   if (!warpActive) {
-    for (const layer of particleLayers) {
-      layer.points.rotation.y += 0.0006 * layer.cfg.speed;
-      layer.points.rotation.x += 0.0002 * layer.cfg.speed;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const layer of particleLayers) {
+        layer.points.rotation.y += 0.0006 * layer.cfg.speed;
+        layer.points.rotation.x += 0.0002 * layer.cfg.speed;
+      }
     }
     trailMat.opacity = 0;
 
