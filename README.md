@@ -30,7 +30,7 @@ npx serve .
 │   ├── form.js         Contact form (LazyForms API)
 │   ├── filters.js      Project category filters
 │   ├── i18n.js         English/Portuguese translations
-│   └── effects.js      Scroll reveal, text scramble, tilt cards, glitch
+│   └── effects.js      Text scramble, tilt cards, glitch-on-hover, number counters
 ├── ship.glb            3D model (Kenney Space Kit, CC0)
 ├── favicon.svg         Site icon
 └── resume.pdf          Linked from hero section
