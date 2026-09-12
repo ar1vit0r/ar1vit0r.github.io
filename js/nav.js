@@ -27,7 +27,9 @@ export function initNav() {
     const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     scrollProgress.style.width = (scrollTop / scrollHeight) * 100 + '%';
 
-    backToTop.classList.toggle('visible', window.scrollY > 400);
+    const nearTop = window.scrollY <= 400;
+    backToTop.classList.toggle('visible', !nearTop);
+    backToTop.toggleAttribute('inert', nearTop);
   });
 
   updateActiveNav();
