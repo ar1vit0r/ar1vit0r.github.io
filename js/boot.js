@@ -41,7 +41,11 @@ function finishBoot() {
   setTimeout(() => {
     boot.style.display = 'none';
     nav.classList.add('visible');
-    setTimeout(() => main.classList.add('visible'), 100);
+    nav.removeAttribute('inert');
+    setTimeout(() => {
+      main.classList.add('visible');
+      main.removeAttribute('inert');
+    }, 100);
     setTimeout(() => footer.classList.add('visible'), 200);
     setTimeout(() => {
       document.querySelector('.hero').classList.add('visible');
