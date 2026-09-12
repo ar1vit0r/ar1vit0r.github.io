@@ -1359,6 +1359,10 @@ textarea.form-input {
   }
 
   .nav-link { font-size: var(--fs-md); }
+
+  body.nav-open {
+    overflow: hidden;
+  }
 }
 
 /* ============================================

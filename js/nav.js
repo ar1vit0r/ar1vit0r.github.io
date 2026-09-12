@@ -38,17 +38,26 @@ export function initNav() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  function closeMenu() {
+    hamburger.classList.remove('open');
+    navLinksContainer.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('nav-open');
+  }
+
   hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('open');
-    navLinksContainer.classList.toggle('open');
-    hamburger.setAttribute('aria-expanded', hamburger.classList.contains('open'));
+    const isOpen = navLinksContainer.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen);
+    document.body.classList.toggle('nav-open', isOpen);
   });
 
   navLinksContainer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      hamburger.classList.remove('open');
-      navLinksContainer.classList.remove('open');
-    });
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navLinksContainer.classList.contains('open')) closeMenu();
   });
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
