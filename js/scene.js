@@ -421,8 +421,10 @@ function animate() {
     shakeY = (Math.random() - 0.5) * intensity;
   }
 
-  camera.position.x += (mouseNX * 1.5 + shakeX - camera.position.x) * 0.02;
-  camera.position.y += (-mouseNY * 1.5 + shakeY - camera.position.y) * 0.02;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    camera.position.x += (mouseNX * 1.5 + shakeX - camera.position.x) * 0.02;
+    camera.position.y += (-mouseNY * 1.5 + shakeY - camera.position.y) * 0.02;
+  }
   camera.lookAt(scene.position);
   composer.render();
   requestAnimationFrame(animate);
