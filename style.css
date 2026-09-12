@@ -766,7 +766,7 @@ a { color: inherit; text-decoration: none; }
     flex-direction: row;
     gap: 32px;
   }
-  .stat-number { font-size: 2rem; }
+  .stat-number { font-size: var(--fs-xl); }
 }
 
 /* ============================================
