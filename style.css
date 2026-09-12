@@ -829,7 +829,7 @@ a { color: inherit; text-decoration: none; }
   background: rgba(45, 212, 168, 0.05);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .skills-grid { grid-template-columns: 1fr; }
 }
 
@@ -981,8 +981,11 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .projects-featured { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
   .project-compact { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
