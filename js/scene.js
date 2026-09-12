@@ -427,8 +427,20 @@ function animate() {
   }
   camera.lookAt(scene.position);
   composer.render();
-  requestAnimationFrame(animate);
+  if (document.hidden) {
+    rafPending = false;
+  } else {
+    requestAnimationFrame(animate);
+  }
 }
+
+let rafPending = true;
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !rafPending) {
+    rafPending = true;
+    requestAnimationFrame(animate);
+  }
+});
 
 resize();
 animate();
