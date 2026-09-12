@@ -134,7 +134,7 @@ export function initEffects() {
   });
 
   // Glitch on hover
-  document.querySelectorAll('.section-title').forEach((el) => {
+  document.querySelectorAll('.section-title, .btn, .nav-link, .filter-btn').forEach((el) => {
     const original = el.textContent;
     const chars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
     let interval;
