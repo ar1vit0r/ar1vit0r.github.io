@@ -33,6 +33,7 @@ npx serve .
 │   └── effects.js      Text scramble, tilt cards, glitch-on-hover, number counters
 ├── ship.glb            3D model (Kenney Space Kit, CC0)
 ├── favicon.svg         Site icon
+├── og-image.png        Social preview image (og:image / twitter:image)
 └── resume.pdf          Linked from hero section
 ```
 
