@@ -15,13 +15,13 @@
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('custom-cursor');</script>
   <script defer data-goatcounter="https://ar1v1t0r.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js">
+  <link rel="modulepreload" href="vendor/three/build/three.module.js">
   <link rel="preload" href="ship.glb" as="fetch" type="model/gltf-binary" crossorigin>
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
     }
   }
   </script>
