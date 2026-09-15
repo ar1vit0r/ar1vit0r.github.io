@@ -10,7 +10,7 @@ Three files: `index.html` (markup), `style.css` (styling), `app.js` (entry point
 
 - **i18n is manual duplication**: every user-facing string lives in HTML (`data-i18n="key"`) AND in the `translations` object in `js/i18n.js`. Both languages (`en`, `pt`) must be updated together or the swap silently no-ops. Keys must match exactly.
 - **Three.js is vendored locally** at `vendor/three/` (pinned `0.169.0`), referenced via the `index.html` import map. When bumping, update the version in both `link rel="modulepreload"` and the `script type="importmap"` block, and the files under `vendor/three/`.
-- **`app.js` is ES modules** (`type="module"`). It imports `js/` modules which self-register; `app.js` only calls init functions.
+- **`app.js` is ES modules** (`type="module"`) and has no logic of its own. `scene.js` and `boot.js` self-register on bare import; the other 6 modules (`cursor`, `nav`, `form`, `filters`, `i18n`, `effects`) export an `initX()` function that `app.js` calls explicitly.
 - **No dev server needed**: open `index.html` in browser or use `npx serve .`.
 - **`CLAUDE.md` is gitignored** (`.gitignore` line 1). Do not reference it from tracked files. Do not copy it to `docs/`.
 - **`profile-readme.md`** renders on the GitHub profile page, not the portfolio site. Edit separately.
