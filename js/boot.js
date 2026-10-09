@@ -62,6 +62,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 boot.addEventListener('click', finishBoot);
+setTimeout(finishBoot, 3000);
 
 bootLines.forEach((line) => {
   const delay = parseInt(line.dataset.delay, 10);
