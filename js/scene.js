@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const isMobile = /Mobi|Android|iPhone/i.test(navigator.userAgent) || window.innerWidth < 768;
 
 const particleCanvas = document.getElementById('particles');
@@ -244,7 +245,7 @@ let portalAppearTime = 0;
 let portalSoundPlayed = false;
 
 export function triggerWarpExit() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (reducedMotion.matches) {
     warpActive = false;
     shipLeft.visible = false;
     shipRight.visible = false;
@@ -380,7 +381,7 @@ function animate() {
   }
 
   if (!warpActive) {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reducedMotion.matches) {
       for (const layer of particleLayers) {
         layer.points.rotation.y += 0.0006 * layer.cfg.speed;
         layer.points.rotation.x += 0.0002 * layer.cfg.speed;
@@ -421,7 +422,7 @@ function animate() {
     shakeY = (Math.random() - 0.5) * intensity;
   }
 
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!reducedMotion.matches) {
     camera.position.x += (mouseNX * 1.5 + shakeX - camera.position.x) * 0.02;
     camera.position.y += (-mouseNY * 1.5 + shakeY - camera.position.y) * 0.02;
   }
