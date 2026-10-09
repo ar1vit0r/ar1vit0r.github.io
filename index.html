@@ -369,11 +369,11 @@
             </div>
           </div>
           <form id="contact-form" class="contact-form glass-card" action="https://api.lazyforms.com/f/037f2e11-df0f-4d26-8cd0-57769cb9f9a7" method="POST" aria-label="Contact form">
-            <input type="text" name="name" placeholder="Name" required class="form-input">
-            <input type="email" name="email" placeholder="Email" required class="form-input">
-            <textarea name="message" placeholder="Message" rows="4" required class="form-input"></textarea>
-            <div id="form-success" class="form-success">Transmission sent successfully!</div>
-            <div id="form-error" class="form-error">Transmission failed. Try again.</div>
+            <input type="text" name="name" placeholder="Name" data-i18n-placeholder="form_name" required class="form-input">
+            <input type="email" name="email" placeholder="Email" data-i18n-placeholder="form_email" required class="form-input">
+            <textarea name="message" placeholder="Message" data-i18n-placeholder="form_message" rows="4" required class="form-input"></textarea>
+            <div id="form-success" class="form-success" data-i18n="form_success">Transmission sent successfully!</div>
+            <div id="form-error" class="form-error" data-i18n="form_error">Transmission failed. Try again.</div>
             <button type="submit" class="btn btn-primary" data-i18n="contact_send">Send Transmission</button>
           </form>
         </div>
@@ -384,7 +384,7 @@
 
   <footer class="footer hidden" id="footer">
     <div class="container">
-      <p class="footer-text">Designed & built by <span class="cyan">ar1vit0r</span> — 2026</p>
+      <p class="footer-text" data-i18n="footer_text">Designed & built by <span class="cyan">ar1vit0r</span> — 2026</p>
     </div>
   </footer>
 

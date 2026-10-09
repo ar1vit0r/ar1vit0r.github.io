@@ -12,6 +12,9 @@ const translations = {
     filter_all: 'All', education_title: 'Education',
     contact_title: 'Contact', contact_text: 'Want to collaborate, discuss AI, or just say hello?',
     contact_send: 'Send Transmission',
+    form_name: 'Name', form_email: 'Email', form_message: 'Message',
+    form_success: 'Transmission sent successfully!', form_error: 'Transmission failed. Try again.',
+    footer_text: 'Designed & built by <span class="cyan">ar1vit0r</span> — 2026',
     project_openjarvis: 'Local-first personal AI agent framework. On-device agents with security guardrails, capability-based RBAC, and PII redaction. Stanford-affiliated open source.',
     project_multimodal: 'M.Sc. thesis: detects 7 programming behaviors from screen recordings using Vision-Language Models (Qwen2.5-VL). Evaluation with Cohen\'s kappa and F1.',
     project_hypsim: '16-bit CPU simulator with 3-pass assembler, macro processor, multi-file linker, and loader. Rust rewrite of SSCH. 68 tests.',
@@ -29,6 +32,9 @@ const translations = {
     filter_all: 'Todos', education_title: 'Formação',
     contact_title: 'Contato', contact_text: 'Quer colaborar, discutir AI, ou apenas dizer olá?',
     contact_send: 'Enviar Transmissão',
+    form_name: 'Nome', form_email: 'E-mail', form_message: 'Mensagem',
+    form_success: 'Transmissão enviada com sucesso!', form_error: 'Falha na transmissão. Tente novamente.',
+    footer_text: 'Projetado e construído por <span class="cyan">ar1vit0r</span> — 2026',
     project_openjarvis: 'Framework de agentes AI pessoal local-first. Agentes on-device com guardrails de segurança, RBAC baseado em capacidades e redação de PII. Open source afiliado ao Stanford.',
     project_multimodal: 'Dissertação de M.Sc.: detecta 7 comportamentos de programação em gravações de tela usando Vision-Language Models (Qwen2.5-VL). Avaliação com Cohen\'s kappa e F1.',
     project_hypsim: 'Simulador de CPU 16-bit com montador de 3 passagens, processador de macros, linker multi-arquivo e loader. Reescrita em Rust do SSCH. 68 testes.',
@@ -46,6 +52,10 @@ function setLang(lang) {
       el.innerHTML = translations[lang][key];
     }
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = translations[lang][el.dataset.i18nPlaceholder];
+  });
+  document.documentElement.lang = lang;
   document.getElementById('lang-toggle').textContent = lang === 'en' ? 'PT' : 'EN';
 }
 
