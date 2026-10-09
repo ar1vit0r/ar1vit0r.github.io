@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ar1vit0r.github.io/sitemap.xml
