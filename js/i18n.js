@@ -54,6 +54,7 @@ function setLang(lang) {
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.placeholder = translations[lang][el.dataset.i18nPlaceholder];
+    el.setAttribute('aria-label', el.placeholder);
   });
   document.documentElement.lang = lang;
   document.getElementById('lang-toggle').textContent = lang === 'en' ? 'PT' : 'EN';
