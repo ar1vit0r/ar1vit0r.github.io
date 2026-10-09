@@ -135,11 +135,13 @@ export function initEffects() {
 
   // Glitch on hover
   document.querySelectorAll('.section-title, .btn, .nav-link, .filter-btn').forEach((el) => {
-    const original = el.textContent;
+    let original = el.textContent;
     const chars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
     let interval;
 
     el.addEventListener('mouseenter', () => {
+      clearInterval(interval);
+      original = el.textContent;
       let iterations = 0;
       interval = setInterval(() => {
         el.textContent = original
