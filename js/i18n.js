@@ -2,7 +2,7 @@ const translations = {
   en: {
     nav_about: 'About', nav_skills: 'Skills', nav_projects: 'Projects', nav_contact: 'Contact',
     hero_tag: '<ai-ml-engineer/>', hero_name: 'Ari Vítor Lazzarotto',
-    hero_role: 'Helping to make sci-fi real',
+    hero_role: 'Building local-first LLM agents and multimodal vision systems',
     hero_status: 'System online — Open to work', hero_projects: 'View Projects',
     hero_resume: 'Resume', hero_contact: 'Contact',
     about_title: 'About', about_p1: 'AI/ML Engineer with hands-on experience building <span class="cyan">production-grade LLM applications</span> and CI/CD-integrated ML pipelines. Skilled in prompt engineering, security hardening for AI agents, and MLOps.',
@@ -22,7 +22,7 @@ const translations = {
   pt: {
     nav_about: 'Sobre', nav_skills: 'Skills', nav_projects: 'Projetos', nav_contact: 'Contato',
     hero_tag: '<engenheiro-ai-ml/>', hero_name: 'Ari Vítor Lazzarotto',
-    hero_role: 'Ajudando a tornar a ficção científica realidade',
+    hero_role: 'Construindo agentes LLM locais e sistemas de visão multimodal',
     hero_status: 'Sistema online — Aberto a oportunidades', hero_projects: 'Ver Projetos',
     hero_resume: 'Currículo', hero_contact: 'Contato',
     about_title: 'Sobre', about_p1: 'Engenheiro de AI/ML com experiência em <span class="cyan">aplicações LLM em produção</span> e pipelines ML com CI/CD. Especialista em prompt engineering, segurança de agentes AI e MLOps.',

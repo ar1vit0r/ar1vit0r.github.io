@@ -25,7 +25,7 @@ function startTyping() {
     if (i < text.length) {
       span.textContent += text.charAt(i);
       i++;
-      setTimeout(type, 50 + Math.random() * 50);
+      setTimeout(type, 20 + Math.random() * 25);
     } else {
       setTimeout(() => { span.style.borderRight = 'none'; }, 2000);
     }
