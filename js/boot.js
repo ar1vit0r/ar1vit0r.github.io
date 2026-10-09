@@ -1,4 +1,6 @@
-import { triggerWarpExit } from './scene.js';
+// Dynamic import: a missing WebGL context must not take down the boot sequence and the rest of the page.
+let triggerWarpExit = () => {};
+import('./scene.js').then((m) => { triggerWarpExit = m.triggerWarpExit; }).catch(() => {});
 
 const boot = document.getElementById('boot');
 const bootLines = boot.querySelectorAll('.boot-line');

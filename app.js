@@ -1,4 +1,3 @@
-import './js/scene.js';
 import './js/boot.js';
 import { initCursor } from './js/cursor.js';
 import { initNav } from './js/nav.js';
