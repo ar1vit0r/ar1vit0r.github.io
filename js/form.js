@@ -5,6 +5,9 @@ export function initForm() {
 
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const submitBtn = contactForm.querySelector('[type="submit"]');
+    if (submitBtn.disabled) return;
+    submitBtn.disabled = true;
     formSuccess.classList.remove('show');
     formError.classList.remove('show');
 
@@ -23,6 +26,8 @@ export function initForm() {
       }
     } catch {
       formError.classList.add('show');
+    } finally {
+      submitBtn.disabled = false;
     }
   });
 }
