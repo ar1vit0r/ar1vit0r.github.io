@@ -1,6 +1,6 @@
 # ar1vit0r.github.io
 
-Developer portfolio — sci-fi themed, cyberpunk aesthetic. Single-page site with Three.js particle effects, Stargate-inspired portal animation, and i18n (EN/PT).
+Developer portfolio. Single-page site with Three.js particle effects, Stargate-inspired portal animation, and i18n (EN/PT).
 
 ## Stack
 
