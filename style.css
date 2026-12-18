@@ -1133,10 +1133,16 @@ textarea.form-input {
   margin-bottom: 4px;
 }
 
-.timeline-place {
+.timeline-place,
+.timeline-desc {
   font-family: var(--font-ui);
   font-size: var(--fs-xs);
   color: var(--text-dim);
+}
+
+.timeline-desc {
+  margin-top: 8px;
+  line-height: 1.6;
 }
 
 .timeline-date {
